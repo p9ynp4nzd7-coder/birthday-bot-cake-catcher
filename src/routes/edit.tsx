@@ -157,8 +157,8 @@ function Editor() {
     setCfg(next);
     if (status.kind !== "saving") setStatus({ kind: "idle" });
   };
-  const undo = () => { if (!past.length) return; setFuture((f) => [cfg, ...f]); setCfg(past[past.length - 1]); setPast((p) => p.slice(0, -1)); };
-  const redo = () => { if (!future.length) return; setPast((p) => [...p, cfg]); setCfg(future[0]); setFuture((f) => f.slice(1)); };
+  const undo = () => { if (!past.length) return; setFuture((f) => [cfg, ...f]); setCfg(past[past.length - 1]!); setPast((p) => p.slice(0, -1)); };
+  const redo = () => { if (!future.length) return; setPast((p) => [...p, cfg]); setCfg(future[0]!); setFuture((f) => f.slice(1)); };
 
   const save = async () => {
     if (password.length < 4) { setStatus({ kind: "err", msg: hasPw ? "Enter your creator password first." : "Choose a creator password (min 4 characters) to protect your gift." }); return; }
