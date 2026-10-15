@@ -111,7 +111,7 @@ function setPath<T>(o: T, p: string, v: unknown): T {
   const copy = structuredClone(o) as Record<string, unknown>;
   let cur = copy;
   keys.slice(0, -1).forEach((k) => (cur = cur[k] as Record<string, unknown>));
-  cur[keys[keys.length - 1]] = v;
+  cur[keys[keys.length - 1]!] = v;
   return copy as T;
 }
 
@@ -120,7 +120,7 @@ const PW_KEY = "bday-gift-pw";
 
 function Editor() {
   const loaded = Route.useLoaderData();
-  const savedRef = useRef<GiftConfig>(mergeConfig(loaded.data));
+  const savedRef = useRef<GiftConfig>(mergeConfig(JSON.parse(loaded.json)));
   const [cfg, setCfg] = useState<GiftConfig>(savedRef.current);
   const [past, setPast] = useState<GiftConfig[]>([]);
   const [future, setFuture] = useState<GiftConfig[]>([]);

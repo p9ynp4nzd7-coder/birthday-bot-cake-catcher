@@ -56,10 +56,10 @@ export function CatchGame({ c, onDone }: { c: GiftConfig; onDone: () => void }) 
         if (it.y > 80 && it.y < 90 && Math.abs(it.x - plateX.current) < 13) {
           if (it.good) {
             scoreRef.current += 1;
-            pops.current.push({ id: it.id, x: it.x, y: 76, text: goodLines[Math.floor(Math.random() * goodLines.length)] });
+            pops.current.push({ id: it.id, x: it.x, y: 76, text: goodLines[Math.floor(Math.random() * goodLines.length)] ?? "" });
           } else {
             scoreRef.current = Math.max(0, scoreRef.current - 1);
-            pops.current.push({ id: it.id, x: it.x, y: 76, text: badLines[Math.floor(Math.random() * badLines.length)] });
+            pops.current.push({ id: it.id, x: it.x, y: 76, text: badLines[Math.floor(Math.random() * badLines.length)] ?? "" });
             setShake((s) => s + 1);
           }
           setScore(scoreRef.current);
@@ -129,7 +129,7 @@ export function CatchGame({ c, onDone }: { c: GiftConfig; onDone: () => void }) 
             style={{ minHeight: 380 }}
             onPointerDown={(e) => move(e.clientX)}
             onPointerMove={(e) => move(e.clientX)}
-            onTouchMove={(e) => move(e.touches[0].clientX)}
+            onTouchMove={(e) => e.touches[0] && move(e.touches[0].clientX)}
           >
             {items.current.map((it) => (
               <span key={it.id} className="pointer-events-none absolute -translate-x-1/2 text-4xl" style={{ left: `${it.x}%`, top: `${it.y}%` }}>

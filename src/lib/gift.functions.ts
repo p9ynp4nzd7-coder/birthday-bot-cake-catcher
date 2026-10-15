@@ -16,7 +16,7 @@ export const getGift = createServerFn({ method: "GET" }).handler(async () => {
     .maybeSingle();
   if (error) throw new Error("Gift load nahi ho paya");
   return {
-    data: (data?.data ?? null) as unknown,
+    json: JSON.stringify(data?.data ?? null),
     hasPassword: !!data?.key_hash,
     updatedAt: data?.updated_at ?? null,
   };

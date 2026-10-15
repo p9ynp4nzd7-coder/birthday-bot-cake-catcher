@@ -41,7 +41,7 @@ export function Experience({ c, startAt = "opening" }: { c: GiftConfig; startAt?
   const [run, setRun] = useState(0);
   const next = () => {
     const i = order.indexOf(stage);
-    setStage(order[Math.min(order.length - 1, i + 1)]);
+    setStage(order[Math.min(order.length - 1, i + 1)] ?? "finale");
     window.scrollTo(0, 0);
   };
   const replay = () => {
@@ -110,7 +110,7 @@ function Chaos({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
     <div className="safe-screen flex flex-col items-center justify-center gap-5 bg-pop text-center text-paper">
       <div className="anim-wobble text-8xl">{ch.character}</div>
       <div className="sticker anim-pop bg-paper p-4 text-lg font-semibold text-ink" key={step + "-" + verdict}>
-        {verdict ? fill(ch.verdict, c) : step === 0 ? fill(ch.intro, c) : fill(ch.complaints[step - 1], c)}
+        {verdict ? fill(ch.verdict, c) : step === 0 ? fill(ch.intro, c) : fill(ch.complaints[step - 1] ?? "", c)}
       </div>
 
       {!doneComplaints && !verdict && (

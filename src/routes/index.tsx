@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const g = Route.useLoaderData();
-  const c = mergeConfig(g.data);
+  const c = mergeConfig(JSON.parse(g.json));
   return (
     <>
       <Experience c={c} />
