@@ -1,27 +1,57 @@
-export type Surprise = { id: string; emoji: string; label: string; message: string; visible: boolean };
+export type BoxAnim = "pop" | "spin" | "shake" | "flip";
+export type Surprise = { id: string; emoji: string; label: string; message: string; visible: boolean; anim?: BoxAnim; reward?: string };
+export type LayoutItem = { x: number; y: number; scale: number; rot: number; z: number; speed: number; locked?: boolean };
+export type Difficulty = "easy" | "normal" | "hard" | "custom";
 
 export type GiftConfig = {
   name: string;
   nickname: string;
   theme: {
-    pop: string; // main fun color
-    sun: string; // secondary
-    ink: string; // dark text
+    pop: string; // buttons / main
+    sun: string; // yellow accent
+    ink: string; // text + outlines
     paper: string; // light bg
     finale: string; // finale bg
+    accent: string; // teal accent
     font: "Bricolage Grotesque" | "Baloo 2" | "Fredoka" | "Caveat";
+    textSize: number; // %
   };
   animation: "chill" | "normal" | "pagal";
+  particles: number;
+  soundDefaultOn: boolean;
   showChaos: boolean;
   showSurprises: boolean;
-  opening: { alert: string; title: string; body: string; button: string };
+  opening: {
+    alert: string;
+    errorTitle: string;
+    errorReason: string;
+    robotLines: string[];
+    fixButton: string;
+    fixReplies: string[];
+    ignoreButton: string;
+    skipButton: string;
+    loadingText: string;
+    loadingMs: number;
+    typingSpeed: number;
+    title: string;
+    body: string;
+    button: string;
+  };
   game: {
     title: string;
     howTo: string;
     startButton: string;
+    difficulty: Difficulty;
     target: number;
     seconds: number;
-    speed: "aasaan" | "normal" | "tough";
+    lives: number;
+    spawnEvery: number; // frames between spawns (custom)
+    fallSpeed: number; // custom
+    rampPer10s: number; // % faster every 10s
+    pointsGood: number;
+    penaltyBad: number;
+    comboEvery: number;
+    powerups: boolean;
     goodItems: string;
     badItems: string;
     goodReaction: string;
@@ -30,105 +60,218 @@ export type GiftConfig = {
     loseTitle: string;
     nextButton: string;
     retryButton: string;
+    skipButton: string;
   };
   chaos: {
     character: string;
     intro: string;
     complaints: string[];
+    tapReactions: string[];
+    rareLines: string[];
+    rareChance: number; // %
+    bossEnabled: boolean;
+    bossTitle: string;
+    bossTaps: number;
+    bossSeconds: number;
+    bossWin: string;
+    bossLose: string;
     buttonLabel: string;
     buttonDodges: string[];
+    buttonAttempts: number;
+    buttonCaught: string;
+    easyButtonLabel: string;
     verdict: string;
     nextButton: string;
   };
-  surprisesIntro: { title: string; hint: string; nextButton: string; lockedHint: string };
+  surprisesIntro: { title: string; hint: string; nextButton: string; lockedHint: string; allOpened: string };
   surprises: Surprise[];
   finale: {
     preTitle: string;
     title: string;
     message: string;
     signoff: string;
-    lastButton: string;
-    lastMessage: string;
+    candles: number;
+    candleHint: string;
+    candlesDone: string;
+    achievements: string[];
+    jokeButton: string;
+    jokes: string[];
+    secretButton: string;
+    secretMessage: string;
     replayButton: string;
   };
+  layout: Record<string, Partial<LayoutItem>>;
 };
+
+export const MOVABLES: { id: string; label: string; stage: "opening" | "game" | "chaos" | "surprises" | "finale" }[] = [
+  { id: "opening.robot", label: "Robot", stage: "opening" },
+  { id: "opening.error", label: "Error box", stage: "opening" },
+  { id: "opening.buttons", label: "Opening buttons", stage: "opening" },
+  { id: "opening.heading", label: "Opening heading", stage: "opening" },
+  { id: "game.title", label: "Game title", stage: "game" },
+  { id: "chaos.frog", label: "Frog", stage: "chaos" },
+  { id: "chaos.bubble", label: "Frog speech bubble", stage: "chaos" },
+  { id: "chaos.runaway", label: "Runaway button area", stage: "chaos" },
+  { id: "surprises.title", label: "Boxes heading", stage: "surprises" },
+  { id: "surprises.grid", label: "Surprise boxes", stage: "surprises" },
+  { id: "finale.heading", label: "Birthday heading", stage: "finale" },
+  { id: "finale.cake", label: "Cake", stage: "finale" },
+  { id: "finale.balloons", label: "Balloons", stage: "finale" },
+  { id: "finale.stars", label: "Stars", stage: "finale" },
+  { id: "finale.buttons", label: "Finale buttons", stage: "finale" },
+];
+
+export const LAYOUT_DEFAULT: LayoutItem = { x: 0, y: 0, scale: 1, rot: 0, z: 0, speed: 1 };
+export const layoutOf = (c: GiftConfig, id: string): LayoutItem => ({ ...LAYOUT_DEFAULT, ...(c.layout?.[id] ?? {}) });
 
 export const DEFAULT_CONFIG: GiftConfig = {
   name: "[Uska Naam]",
   nickname: "[Nickname]",
   theme: {
-    pop: "#ff4f8b",
-    sun: "#ffd23f",
-    ink: "#1e1530",
-    paper: "#fff6e9",
-    finale: "#2b1747",
+    pop: "#2f6bff",
+    sun: "#ffc93c",
+    ink: "#1b1b3a",
+    paper: "#fff8ec",
+    finale: "#5b2bd1",
+    accent: "#14b8a6",
     font: "Bricolage Grotesque",
+    textSize: 100,
   },
   animation: "normal",
+  particles: 40,
+  soundDefaultOn: false,
   showChaos: true,
   showSurprises: true,
   opening: {
-    alert: "⚠️ BIRTHDAY SYSTEM MEIN GADBAD ⚠️",
-    title: "Arey ruko ruko! {nickname} detect hui hai 🚨",
-    body: "Hamare system ke hisaab se aaj koi zaroorat se zyada special ho gaya hai. Itna special ki machine hi hang ho gayi 😭 Mission shuru karein?",
+    alert: "⚠️ BIRTHDAY.EXE HAS STOPPED WORKING ⚠️",
+    errorTitle: "Fatal Error 0xCAKE",
+    errorReason: "Reason: {nickname} ki birthday energy government ki recommended limit se zyada ho gayi hai. (Ye ek nakli error hai, ghabrao mat 😌)",
+    robotLines: [
+      "System hang ho gaya. Birthday energy handle nahi ho rahi.",
+      "Error 404: Cake ka budget not found.",
+      "Mujhe tap karna band karo, main already underpaid hoon.",
+      "Arre yaar, robot hoon. Free ka technician nahi!",
+      "Meri warranty kal hi khatam hui thi. Perfect timing.",
+      "Beep boop. Matlab: chhodo mujhe.",
+    ],
+    fixButton: "🔧 System fix karo",
+    fixReplies: [
+      "Restart kar raha hoon... 🔄",
+      "Restart fail. Maine power button ko bhi try kiya. Usne mana kar diya.",
+      "System repair failed. Technician ne birthday ki chhutti le li. 🏖️",
+    ],
+    ignoreButton: "Error ignore karo, aage badho ➡️",
+    skipButton: "Intro skip ⏭",
+    loadingText: "Birthday mode load ho raha hai... samose garam ho rahe hain 🥟",
+    loadingMs: 2200,
+    typingSpeed: 28,
+    title: "Mission detected: {name} ka birthday 🚨",
+    body: "Aaj ke din ke liye kuch bahut zaroori tasks hain: cake bachana, ek frog ko sambhalna, aur kuch suspicious dabbe kholna. Ready?",
     button: "Haan, mission shuru karo 🚀",
   },
   game: {
     title: "Mission 1: Cake bachao 🎂",
-    howTo: "Neeche wali plate ko ungli se left-right ghumao. Cake, gift aur ladoo pakdo. Karela 🥒 aur mirchi 🌶️ se bachna!",
+    howTo: "Plate ko ungli se left-right ghumao (ya arrow keys / A-D). Cake, gifts, coins pakdo. Karela 🥒, mirchi 🌶️, homework 📚 aur alarm ⏰ se bachna! 🛡️ shield, 🐢 slow-mo aur 🧲 magnet bonus hain.",
     startButton: "Chalo khelte hain 🎮",
-    target: 12,
-    seconds: 30,
-    speed: "normal",
-    goodItems: "🎂🎁🍩🧁🍫🎈",
-    badItems: "🥒🌶️🧅",
-    goodReaction: "Waah! 😍|Pakad liya!|Ekdum pro 😎|Oye hoye!|Kya baat hai 🔥",
-    badReaction: "Chhee karela 🤢|Arey mirchi! 🥵|Ye kya kha liya 😭",
-    winTitle: "Tum toh champion nikli! 🏆",
-    loseTitle: "Score thoda kam hai... par koi baat nahi, birthday girl ke liye sab maaf 😌",
+    difficulty: "normal",
+    target: 20,
+    seconds: 35,
+    lives: 3,
+    spawnEvery: 40,
+    fallSpeed: 0.85,
+    rampPer10s: 12,
+    pointsGood: 1,
+    penaltyBad: 1,
+    comboEvery: 5,
+    powerups: true,
+    goodItems: "🎂🍫🎁🎈🪙🥳🧁",
+    badItems: "🥒🌶️📚⏰",
+    goodReaction: "Waah! 😎|Pakad liya!|Ekdum pro|Oye hoye!|Kya catch hai 🔥|Samosa-level skills",
+    badReaction: "Karela detected. Ye birthday hai ya punishment simulator? 🤢|Arey mirchi! 🥵|Homework?! Aaj?! 😭|Alarm ne neend tod di ⏰",
+    winTitle: "Achievement unlocked: Cake Rescue Specialist 🏆",
+    loseTitle: "Score thoda kam hai... par birthday hai, sab maaf 😌",
     nextButton: "Aage chalo ➡️",
     retryButton: "Ek baar aur 🔁",
+    skipButton: "Game skip ⏭",
   },
   chaos: {
     character: "🐸",
-    intro: "Ruko! Main hoon Mendak Ji, Birthday Department ka head. Mujhe complaint karni hai 😤",
+    intro: "Ruko! Main hoon Mendak Ji, Birthday Complaint Department ka head. Meri complaints suno 😤",
     complaints: [
-      "Pehli complaint: tum itna cute kyun ho? Department ka budget khatam ho gaya 😑",
-      "Doosri complaint: tumhari smile se mera chashma toot gaya 🤓💥",
-      "Teesri complaint: mujhe kisi ne cake nahi diya. Ye injustice hai 😭",
+      "Main frog hoon, customer-care executive nahi!",
+      "Meri complaint abhi tak pending kyun hai?",
+      "Cake sabko mila. Mujhe kya mila? Emotional damage! 😭",
+      "Complaint number 404: Justice not found.",
+      "Kisi ne mujhe party ka invite nahi bheja. Main pond mein akela tha.",
     ],
-    buttonLabel: "Complaint khatam karo 🙏",
-    buttonDodges: ["Na na na 🙅", "Pakad ke dikhao 😜", "Itni jaldi kya hai?", "Accha theek hai... ek baar aur 👀"],
-    verdict: "Final faisla: Case dismiss. Tum guilty ho... bahut zyada special hone ki 💅",
+    tapReactions: ["Oye! Tap mat karo, main sensitive hoon 😤", "Ek aur tap = ek aur complaint 📝", "Ribbit. Matlab: bas karo.", "Main HR ko bataunga 🐸📞"],
+    rareLines: ["SECRET: Main asal mein prince nahi hoon. Bas ek frog hoon jise cake chahiye. 🎂", "Hidden achievement: Frog Whisperer 🏅"],
+    rareChance: 8,
+    bossEnabled: true,
+    bossTitle: "MINI BOSS: Mendak Ji ka gussa! Jaldi jaldi tap karke shaant karo 💥",
+    bossTaps: 15,
+    bossSeconds: 8,
+    bossWin: "Theek hai theek hai, main shaant hoon. Tum jeet gaye 😮‍💨",
+    bossLose: "Haha, main abhi bhi gusse mein hoon. Par chalo, jaane deta hoon 😏",
+    buttonLabel: "Complaint close karo 🙏",
+    buttonDodges: ["Pakad ke dikha 😜", "Nice try, human.", "Lagta hai practice chahiye.", "Itni jaldi kya hai?", "Uff, thak gaya main bhi..."],
+    buttonAttempts: 5,
+    buttonCaught: "Okay, pakad liya. Khush? Reward: ek imaginary samosa 🥟",
+    easyButtonLabel: "Main thak gayi, seedha close karo",
+    verdict: "Final faisla: Case dismiss. {name} guilty hai... birthday pe itna maza karne ki 🔨",
     nextButton: "Faisla manzoor ✅",
   },
   surprisesIntro: {
-    title: "Kuch chhupe hue surprises 👀",
-    hint: "Har dabbe ko tap karke kholo. Saare khulenge tabhi aage jaa paogi... jhoot, aage toh kabhi bhi jaa sakti ho 😂",
-    nextButton: "Ab asli surprise 🎉",
+    title: "Suspicious dabbe 👀",
+    hint: "Har dabbe ko tap karke kholo. Saare kholne zaroori nahi... par khologe toh maza aayega 😏",
+    nextButton: "Final reveal 🎉",
     lockedHint: "Ek dabba toh kholo kam se kam 🥺",
+    allOpened: "Saare dabbe khul gaye! Achievement: Professional Unboxer 📦🏆",
   },
   surprises: [
-    { id: "s1", emoji: "🎁", label: "Dabba 1", message: "[Yahan ek funny compliment likho — jaise: tum itni smart ho ki Google bhi tumse puchta hai 🤓]", visible: true },
-    { id: "s2", emoji: "📦", label: "Dabba 2", message: "[Yahan koi inside joke likho jo sirf tum dono samjho 😂]", visible: true },
-    { id: "s3", emoji: "💌", label: "Dabba 3", message: "[Yahan ek pyaari si baat likho jo tumhe uske baare mein sabse achhi lagti hai ❤️]", visible: true },
-    { id: "s4", emoji: "🥚", label: "Rahasya ande", message: "[Secret message! Kuch aisa likho jo use hasaa de 🤭]", visible: true },
+    { id: "s1", emoji: "🎁", label: "Dabba 1", message: "Achievement unlocked: Birthday Legend 🏅", visible: true, anim: "pop" },
+    { id: "s2", emoji: "📦", label: "Dabba 2", message: "Reward: One imaginary samosa 🥟 (calorie-free)", visible: true, anim: "spin" },
+    { id: "s3", emoji: "🧰", label: "Dabba 3", message: "Secret mission: Agle 5 second kuch mat karo. ...Shabaash, mission complete 🫡", visible: true, anim: "shake" },
+    { id: "s4", emoji: "🗃️", label: "Dabba 4", message: "Congratulations! You are now certified in Birthday Management 📜", visible: true, anim: "flip" },
+    { id: "s5", emoji: "🥚", label: "Rahasya anda", message: "Is box mein kuch nahi hai. Seriously. Next wala kholo. 🙃", visible: true, anim: "pop" },
+    { id: "s6", emoji: "✉️", label: "Personal note", message: "[Yahan apni taraf se ek funny baat likho jo use hasaa de 😂]", visible: true, anim: "flip" },
   ],
   finale: {
-    preTitle: "Accha suno... ab thoda serious 🤫",
-    title: "Happy Birthday, {name}! 🎂",
-    message: "Ye saari pagalpanti sirf isliye thi taaki tum thoda sa muskurao. Tum jaisi ho, waisi hi bahut khaas ho. Bhagwan kare tumhara ye saal hasi, pyaar aur dher saare cake se bhara ho ❤️",
-    signoff: "— [Tumhara naam] 💛",
-    lastButton: "Ek last surprise? ❤️",
-    lastMessage: "Tum meri life ka sabse pyaara 'bug' ho jise main kabhi fix nahi karna chahta 🐞❤️",
+    preTitle: "Ruko ruko... system theek ho gaya! 🛠️",
+    title: "HAPPY BIRTHDAY, YOU ABSOLUTE LEGEND! 🎉",
+    message:
+      "Congratulations {name}! Tumne survive kiya:\n✓ Ek toota hua robot\n✓ Ek suspicious frog\n✓ Kai karela attacks\n✓ Ek button jise bhaagne ki bimari hai\n\nTumhare rewards:\n🎟️ Unlimited birthday excuses\n🎂 Imaginary cake\n📈 Ek saal ka extra experience\n\nHave an awesome birthday! 🥳",
+    signoff: "— [Tumhara naam] 😎",
+    candles: 5,
+    candleHint: "Mombattiyon ko tap karke bujhao 🕯️",
+    candlesDone: "Wish register ho gayi! Processing time: 3-5 working days 📨",
+    achievements: [
+      "Achievement unlocked: Officially one year more experienced 📈",
+      "Congratulations! You have won one imaginary samosa 🥟",
+      "Achievement: Survived Mendak Ji 🐸",
+      "Achievement: Karela Dodger Level 99 🥒",
+    ],
+    jokeButton: "Ek aur bakchodi? 😂",
+    jokes: [
+      "Robot ne resign kar diya. Notice period: 0 seconds. 🤖📤",
+      "Breaking news: Mendak Ji ko finally cake mil gaya. Wo ab bhi complaint kar rahe hain. 🐸",
+      "Secret achievement: Tumne itna button dabaya ki button ko therapy chahiye 🛋️",
+      "Age is just a number. Aur tumhara number... chalo chhodo 😂",
+      "Fun fact: Karela ne tumse maafi maangi hai. 🥒🙏",
+    ],
+    secretButton: "🤫 Secret message",
+    secretMessage: "[Optional: yahan ek dosti wala secret message likho. Khaali chhodo toh button nahi dikhega.]",
     replayButton: "Shuru se dekho 🔁",
   },
+  layout: {},
 };
+
+const arr = (v: unknown, d: string[]) => (Array.isArray(v) ? (v as string[]) : d);
 
 export function mergeConfig(raw: unknown): GiftConfig {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<GiftConfig>;
   const d = DEFAULT_CONFIG;
-  return {
+  const merged: GiftConfig = {
     ...d,
     ...r,
     theme: { ...d.theme, ...(r.theme ?? {}) },
@@ -138,9 +281,25 @@ export function mergeConfig(raw: unknown): GiftConfig {
     surprisesIntro: { ...d.surprisesIntro, ...(r.surprisesIntro ?? {}) },
     finale: { ...d.finale, ...(r.finale ?? {}) },
     surprises: Array.isArray(r.surprises) ? r.surprises : d.surprises,
+    layout: r.layout && typeof r.layout === "object" ? r.layout : {},
   };
+  merged.opening.robotLines = arr(merged.opening.robotLines, d.opening.robotLines);
+  merged.opening.fixReplies = arr(merged.opening.fixReplies, d.opening.fixReplies);
+  merged.chaos.complaints = arr(merged.chaos.complaints, d.chaos.complaints);
+  merged.chaos.tapReactions = arr(merged.chaos.tapReactions, d.chaos.tapReactions);
+  merged.chaos.rareLines = arr(merged.chaos.rareLines, d.chaos.rareLines);
+  merged.chaos.buttonDodges = arr(merged.chaos.buttonDodges, d.chaos.buttonDodges);
+  merged.finale.achievements = arr(merged.finale.achievements, d.finale.achievements);
+  merged.finale.jokes = arr(merged.finale.jokes, d.finale.jokes);
+  if (!["easy", "normal", "hard", "custom"].includes(merged.game.difficulty)) merged.game.difficulty = "normal";
+  return merged;
 }
 
 export function fill(text: string, c: GiftConfig) {
-  return text.replaceAll("{name}", c.name).replaceAll("{nickname}", c.nickname);
+  return String(text ?? "").replaceAll("{name}", c.name).replaceAll("{nickname}", c.nickname);
 }
+
+export const pick = <T,>(list: T[], avoid?: T): T | undefined => {
+  const pool = list.length > 1 && avoid !== undefined ? list.filter((x) => x !== avoid) : list;
+  return pool[Math.floor(Math.random() * pool.length)];
+};
