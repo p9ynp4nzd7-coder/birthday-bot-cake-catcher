@@ -278,8 +278,8 @@ function SurpriseEditor({ cfg, update }: { cfg: GiftConfig; update: (c: GiftConf
           <textarea className="w-full rounded-md border px-2 py-1 text-sm" rows={2} value={s.message} onChange={(e) => set(list.map((x) => (x.id === s.id ? { ...x, message: e.target.value } : x)))} />
           <div className="flex flex-wrap gap-3 text-sm">
             <label className="flex items-center gap-1"><input type="checkbox" checked={s.visible} onChange={(e) => set(list.map((x) => (x.id === s.id ? { ...x, visible: e.target.checked } : x)))} /> Visible</label>
-            <button disabled={i === 0} className="underline disabled:opacity-30" onClick={() => { const l = [...list]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; set(l); }}>↑ Up</button>
-            <button disabled={i === list.length - 1} className="underline disabled:opacity-30" onClick={() => { const l = [...list]; [l[i + 1], l[i]] = [l[i], l[i + 1]]; set(l); }}>↓ Down</button>
+            <button disabled={i === 0} className="underline disabled:opacity-30" onClick={() => { const l = [...list]; const t = l[i]; l[i] = l[i - 1]!; l[i - 1] = t!; set(l); }}>↑ Up</button>
+            <button disabled={i === list.length - 1} className="underline disabled:opacity-30" onClick={() => { const l = [...list]; const t = l[i]; l[i] = l[i + 1]!; l[i + 1] = t!; set(l); }}>↓ Down</button>
             <button className="text-destructive underline" onClick={() => set(list.filter((x) => x.id !== s.id))}>Delete</button>
           </div>
         </div>
