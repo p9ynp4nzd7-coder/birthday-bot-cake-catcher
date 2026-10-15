@@ -238,8 +238,8 @@ function Editor() {
 
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="mb-2 text-center text-sm text-muted-foreground">Live preview — tap a section tab to jump here</p>
-          <div className="mx-auto h-[720px] w-[360px] overflow-y-auto rounded-[2.5rem] border-[10px] border-foreground bg-background">
-            <Experience key={previewStage + JSON.stringify(cfg).length} c={cfg} startAt={previewStage} />
+          <div className="mx-auto h-[720px] w-[360px] overflow-y-auto rounded-[2.5rem] border-[10px] border-foreground bg-background" style={{ transform: "translateZ(0)" }}>
+            <Experience key={previewStage} c={cfg} startAt={previewStage} />
           </div>
         </div>
       </div>
