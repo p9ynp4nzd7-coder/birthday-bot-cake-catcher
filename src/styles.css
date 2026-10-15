@@ -59,9 +59,23 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-pop: var(--pop);
+  --color-sun: var(--sun);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-finale: var(--finale);
+  --font-display: var(--gift-font), "Bricolage Grotesque", system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
 }
 
 :root {
+  --pop: #ff4f8b;
+  --sun: #ffd23f;
+  --ink: #1e1530;
+  --paper: #fff6e9;
+  --finale: #2b1747;
+  --gift-font: "Bricolage Grotesque";
+  --shadow-sticker: 4px 4px 0 0 var(--ink);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -141,4 +155,53 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@utility sticker {
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-sticker);
+  border-radius: 1.25rem;
+}
+@utility btn-goofy {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 5px 0 0 var(--ink);
+  border-radius: 999px;
+  font-weight: 800;
+  min-height: 3.5rem;
+  padding: 0.75rem 1.5rem;
+  transition: transform 0.12s, box-shadow 0.12s;
+  touch-action: manipulation;
+  &:active {
+    transform: translate(3px, 4px) scale(0.97);
+    box-shadow: 1px 1px 0 0 var(--ink);
+  }
+}
+@utility safe-screen {
+  min-height: 100dvh;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+}
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 14%, transparent) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
+@keyframes wobble { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+@keyframes pop-in { 0% { transform: scale(0.3) rotate(-10deg); opacity: 0 } 70% { transform: scale(1.08) rotate(2deg); opacity: 1 } 100% { transform: scale(1) rotate(0) } }
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
+@keyframes shake { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-8px) rotate(-2deg) } 40% { transform: translateX(8px) rotate(2deg) } 60% { transform: translateX(-5px) } 80% { transform: translateX(5px) } }
+@keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: 0.25 } }
+@keyframes fall { from { transform: translateY(-10vh) rotate(0) } to { transform: translateY(110vh) rotate(720deg) } }
+@keyframes float-up { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(-50px); opacity: 0 } }
+@keyframes squish { 0%,100% { transform: scale(1,1) } 30% { transform: scale(1.25,0.75) } 60% { transform: scale(0.85,1.15) } }
+
+.anim-wobble { animation: wobble calc(2s / var(--anim, 1)) ease-in-out infinite; }
+.anim-pop { animation: pop-in 0.5s cubic-bezier(.2,1.4,.4,1) both; }
+.anim-float { animation: floaty calc(3s / var(--anim, 1)) ease-in-out infinite; }
+.anim-shake { animation: shake 0.5s ease-in-out; }
+.anim-blink { animation: blink 0.9s steps(2) infinite; }
+.anim-squish { animation: squish 0.45s ease-out; }
+.anim-float-up { animation: float-up 0.8s ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-wobble, .anim-float, .anim-blink { animation: none; }
 }
