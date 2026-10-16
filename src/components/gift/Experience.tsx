@@ -1,8 +1,9 @@
-import { useMemo, useState, type CSSProperties } from "react";
-import { fill, type GiftConfig } from "@/lib/gift-config";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { fill, pick, type GiftConfig, type Surprise } from "@/lib/gift-config";
 import { CatchGame } from "./CatchGame";
+import { Movable, SoundToggle, sfx, useTyped } from "./fx";
 
-type Stage = "opening" | "game" | "chaos" | "surprises" | "finale";
+export type Stage = "opening" | "game" | "chaos" | "surprises" | "finale";
 
 export function themeStyle(c: GiftConfig): CSSProperties {
   return {
@@ -11,180 +12,420 @@ export function themeStyle(c: GiftConfig): CSSProperties {
     ["--ink" as string]: c.theme.ink,
     ["--paper" as string]: c.theme.paper,
     ["--finale" as string]: c.theme.finale,
+    ["--accent-fun" as string]: c.theme.accent,
     ["--gift-font" as string]: `"${c.theme.font}"`,
     ["--anim" as string]: c.animation === "chill" ? 0.6 : c.animation === "pagal" ? 1.8 : 1,
     fontFamily: `"${c.theme.font}", system-ui, sans-serif`,
+    fontSize: `${Math.min(140, Math.max(80, c.theme.textSize || 100))}%`,
+    containerType: "inline-size",
   };
 }
 
-export function Confetti({ count = 40, items = "🎉🎊✨🎈💖⭐" }: { count?: number; items?: string }) {
-  const arr = Array.from(items);
+export function Confetti({ count = 40, items = "🎉🎊✨🎈⭐🥳" }: { count?: number; items?: string }) {
+  const arr = Array.from(new Intl.Segmenter().segment(items)).map((s) => s.segment);
   const bits = useMemo(
-    () => Array.from({ length: count }, (_, i) => ({ i, left: Math.random() * 100, delay: Math.random() * 3, dur: 3 + Math.random() * 3, e: arr[i % arr.length] })),
+    () => Array.from({ length: Math.min(150, count) }, (_, i) => ({ i, left: Math.random() * 100, delay: Math.random() * 3, dur: 3 + Math.random() * 3, e: arr[i % arr.length] })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [count, items],
   );
   return (
-    <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
+    <div className="anim-confetti pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
       {bits.map((b) => (
-        <span key={b.i} className="absolute text-2xl" style={{ left: `${b.left}%`, top: 0, animation: `fall ${b.dur}s linear ${b.delay}s infinite` }}>
-          {b.e}
-        </span>
+        <span key={b.i} className="absolute text-2xl" style={{ left: `${b.left}%`, top: 0, animation: `fall ${b.dur}s linear ${b.delay}s infinite` }}>{b.e}</span>
       ))}
     </div>
   );
 }
 
-export function Experience({ c, startAt = "opening" }: { c: GiftConfig; startAt?: Stage }) {
+export function Experience({ c, startAt = "opening", editing = false }: { c: GiftConfig; startAt?: Stage; editing?: boolean }) {
   const order: Stage[] = ["opening", "game", ...(c.showChaos ? (["chaos"] as Stage[]) : []), ...(c.showSurprises ? (["surprises"] as Stage[]) : []), "finale"];
   const [stage, setStage] = useState<Stage>(startAt);
   const [run, setRun] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   const next = () => {
     const i = order.indexOf(stage);
     setStage(order[Math.min(order.length - 1, i + 1)] ?? "finale");
-    window.scrollTo(0, 0);
+    root.current?.scrollIntoView({ block: "start" });
+    if (!editing) window.scrollTo(0, 0);
   };
   const replay = () => {
     setStage("opening");
     setRun((r) => r + 1);
+    window.scrollTo(0, 0);
   };
 
   return (
-    <div style={themeStyle(c)} className="mx-auto min-h-dvh max-w-md overflow-x-hidden bg-paper text-ink" key={run}>
-      {stage === "opening" && <Opening c={c} onNext={next} />}
-      {stage === "game" && <CatchGame c={c} onDone={next} />}
-      {stage === "chaos" && <Chaos c={c} onNext={next} />}
-      {stage === "surprises" && <Surprises c={c} onNext={next} />}
-      {stage === "finale" && <Finale c={c} onReplay={replay} />}
+    <div ref={root} data-stage-root style={themeStyle(c)} className="relative mx-auto min-h-dvh max-w-md overflow-x-hidden bg-paper text-ink" key={run}>
+      {!editing && <SoundToggle defaultOn={c.soundDefaultOn} />}
+      <div key={stage} className="anim-stage">
+        {stage === "opening" && <Opening c={c} onNext={next} onSkip={() => setStage("game")} />}
+        {stage === "game" && <CatchGame c={c} onDone={next} />}
+        {stage === "chaos" && <Chaos c={c} onNext={next} />}
+        {stage === "surprises" && <Surprises c={c} onNext={next} />}
+        {stage === "finale" && <Finale c={c} onReplay={replay} />}
+      </div>
     </div>
   );
 }
 
-function Opening({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
-  const [taps, setTaps] = useState(0);
+/* ---------------- Robot ---------------- */
+type Mood = "ok" | "dizzy" | "angry" | "sad" | "happy";
+function Robot({ mood }: { mood: Mood }) {
+  const eyes = { ok: ["●", "●"], dizzy: ["@", "@"], angry: ["▼", "▼"], sad: ["T", "T"], happy: ["^", "^"] }[mood];
+  const mouth = { ok: "▬", dizzy: "~", angry: "︵", sad: "︵", happy: "◡" }[mood];
   return (
-    <div className="safe-screen flex flex-col items-center justify-center gap-6 bg-paper bg-dots text-center">
-      <div className="anim-blink rounded-full bg-ink px-4 py-2 text-sm font-black tracking-wide text-sun">{fill(c.opening.alert, c)}</div>
-      <button
-        aria-label="Robot"
-        className={`anim-float select-none text-8xl ${taps ? "anim-squish" : ""}`}
-        key={taps}
-        onClick={() => setTaps((t) => t + 1)}
-      >
-        {taps >= 3 ? "🤖💥" : "🤖"}
-      </button>
-      {taps > 0 && (
-        <p className="anim-pop font-hand text-2xl">
-          {taps === 1 ? "Aaw! Mujhe kyun maara? 😭" : taps === 2 ? "Phir se?! Main report karunga 😤" : "Theek hai, main toot gaya. Khush? 🫠"}
-        </p>
-      )}
-      <h1 className="font-display text-4xl font-black leading-tight">{fill(c.opening.title, c)}</h1>
-      <p className="sticker anim-pop bg-sun p-4 text-lg font-semibold leading-snug">{fill(c.opening.body, c)}</p>
-      <button className="btn-goofy anim-wobble w-full bg-pop text-xl text-paper" onClick={onNext}>
-        {fill(c.opening.button, c)}
-      </button>
+    <div className="relative mx-auto w-32">
+      <div className="mx-auto h-5 w-1 bg-ink" />
+      <div className="anim-blink absolute left-1/2 top-[-6px] h-4 w-4 -translate-x-1/2 rounded-full border-[3px] border-ink bg-destructive" />
+      <div className="sticker grid h-24 w-32 place-items-center bg-accent-fun">
+        <div className="flex gap-6 font-black text-2xl text-paper">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-ink">{eyes[0]}</span>
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-ink">{eyes[1]}</span>
+        </div>
+        <span className="-mt-3 text-2xl font-black text-ink">{mouth}</span>
+      </div>
+      <div className="sticker mx-auto mt-1 h-10 w-20 bg-sun" />
     </div>
   );
 }
 
+function Opening({ c, onNext, onSkip }: { c: GiftConfig; onNext: () => void; onSkip: () => void }) {
+  const o = c.opening;
+  const [phase, setPhase] = useState<"error" | "loading" | "ready">("error");
+  const [line, setLine] = useState<string | null>(null);
+  const [mood, setMood] = useState<Mood>("dizzy");
+  const [fixes, setFixes] = useState(0);
+  const [taps, setTaps] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const typed = useTyped(fill(o.errorReason, c), o.typingSpeed);
+
+  useEffect(() => {
+    if (phase !== "loading") return;
+    const total = Math.max(300, o.loadingMs);
+    const t0 = performance.now();
+    const t = setInterval(() => {
+      const p = Math.min(100, ((performance.now() - t0) / total) * 100);
+      setProgress(p);
+      if (p >= 100) {
+        clearInterval(t);
+        setPhase("ready");
+      }
+    }, 50);
+    return () => clearInterval(t);
+  }, [phase, o.loadingMs]);
+
+  const tapRobot = () => {
+    setTaps((t) => t + 1);
+    setLine((l) => pick(o.robotLines, l ?? undefined) ?? "Beep");
+    setMood(pick<Mood>(["angry", "sad", "dizzy", "ok"]) ?? "ok");
+    sfx("click");
+  };
+  const fix = () => {
+    sfx("click");
+    const reply = o.fixReplies[fixes];
+    if (reply !== undefined) {
+      setLine(fill(reply, c));
+      setMood(fixes === o.fixReplies.length - 1 ? "sad" : "ok");
+      setFixes((f) => f + 1);
+    } else setPhase("loading");
+  };
+
+  return (
+    <div className="safe-screen relative flex flex-col items-center justify-center gap-5 bg-paper bg-dots pt-16 text-center">
+      <span className="anim-float pointer-events-none absolute left-4 top-16 text-3xl">🎈</span>
+      <span className="anim-wobble pointer-events-none absolute bottom-10 right-6 text-3xl">⭐</span>
+      {phase !== "ready" && (
+        <button className="absolute left-3 top-3 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-bold" onClick={onSkip}>{fill(o.skipButton, c)}</button>
+      )}
+
+      {phase === "error" && (
+        <>
+          <div className="anim-blink rounded-full bg-ink px-4 py-2 text-sm font-black tracking-wide text-sun">{fill(o.alert, c)}</div>
+          <Movable id="opening.robot" c={c}>
+            <button aria-label="Robot ko tap karo" className={`select-none ${taps ? "anim-squish" : "anim-float"}`} key={taps} onClick={tapRobot}>
+              <Robot mood={mood} />
+            </button>
+          </Movable>
+          <div className="min-h-[3rem]">{line && <p key={line} className="anim-pop sticker bg-sun px-3 py-2 font-bold">🤖 {line}</p>}</div>
+          <Movable id="opening.error" c={c} className="w-full">
+            <div className="sticker w-full overflow-hidden bg-paper text-left">
+              <div className="flex items-center gap-2 bg-pop px-3 py-1.5 text-sm font-bold text-paper">
+                <span className="h-3 w-3 rounded-full bg-destructive" /><span className="h-3 w-3 rounded-full bg-sun" /><span className="ml-1">birthday.exe (fake error 😜)</span>
+              </div>
+              <div className="p-4">
+                <p className="font-display text-xl font-black">{fill(o.errorTitle, c)}</p>
+                <p className="mt-1 min-h-[4.5rem] font-mono text-sm">{typed.shown}{!typed.done && <span className="anim-blink">▌</span>}</p>
+              </div>
+            </div>
+          </Movable>
+          <Movable id="opening.buttons" c={c} className="w-full">
+            <div className="flex w-full flex-col gap-3">
+              <button className="btn-goofy w-full bg-sun text-lg" onClick={fix}>{fixes >= o.fixReplies.length ? "Theek hai, aage chalo 😮‍💨" : fill(o.fixButton, c)}</button>
+              <button className="btn-goofy w-full bg-pop text-lg text-paper" onClick={() => setPhase("loading")}>{fill(o.ignoreButton, c)}</button>
+            </div>
+          </Movable>
+        </>
+      )}
+
+      {phase === "loading" && (
+        <div className="flex w-full flex-col items-center gap-5">
+          <Robot mood="happy" />
+          <p className="font-bold">{fill(o.loadingText, c)}</p>
+          <div className="h-6 w-full overflow-hidden rounded-full border-[3px] border-ink bg-paper">
+            <div className="h-full bg-accent-fun" style={{ width: `${progress}%` }} />
+          </div>
+          <p className="font-black">{Math.round(progress)}%</p>
+        </div>
+      )}
+
+      {phase === "ready" && (
+        <>
+          <Robot mood="happy" />
+          <Movable id="opening.heading" c={c}>
+            <h1 className="anim-pop font-display text-4xl font-black leading-tight">{fill(o.title, c)}</h1>
+          </Movable>
+          <p className="sticker anim-pop bg-sun p-4 text-lg font-semibold leading-snug">{fill(o.body, c)}</p>
+          <button className="btn-goofy anim-wobble w-full bg-pop text-xl text-paper" onClick={onNext}>{fill(o.button, c)}</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Frog ---------------- */
 function Chaos({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
   const ch = c.chaos;
-  const [step, setStep] = useState(0); // complaints
-  const [dodge, setDodge] = useState(0);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const doneComplaints = step >= ch.complaints.length;
-  const maxDodge = ch.buttonDodges.length;
-  const verdict = dodge > maxDodge;
+  const [phase, setPhase] = useState<"talk" | "boss" | "button" | "verdict">("talk");
+  const [bubble, setBubble] = useState(fill(ch.intro, c));
+  const [count, setCount] = useState(0);
+  const [taps, setTaps] = useState(0);
+  const [face, setFace] = useState("😤");
+  const [achv, setAchv] = useState<string | null>(null);
 
-  const press = () => {
-    if (dodge < maxDodge) {
-      setPos({ x: (Math.random() - 0.5) * 140, y: (Math.random() - 0.5) * 120 });
-      setDodge((d) => d + 1);
-    } else {
-      setPos({ x: 0, y: 0 });
-      setDodge((d) => d + 1);
+  const nextComplaint = () => {
+    const line = ch.complaints[count];
+    sfx("click");
+    if (line !== undefined) {
+      setBubble(fill(line, c));
+      setCount((n) => n + 1);
+      setFace(pick(["😤", "😭", "🙄", "😒"]) ?? "😤");
+    } else setPhase(ch.bossEnabled ? "boss" : "button");
+  };
+  const tapFrog = () => {
+    const n = taps + 1;
+    setTaps(n);
+    sfx("click");
+    if (ch.rareLines.length && Math.random() * 100 < ch.rareChance) {
+      const r = pick(ch.rareLines) ?? "";
+      setBubble(fill(r, c));
+      setAchv("🏅 Rare dialogue mila!");
+      return;
     }
+    if (n === 10) setAchv("🏅 Hidden achievement: Frog ko 10 baar chheda");
+    setBubble(fill(pick(ch.tapReactions, bubble) ?? "Ribbit", c));
+    setFace(n > 6 ? "🤬" : n > 3 ? "😠" : "😳");
   };
 
   return (
-    <div className="safe-screen flex flex-col items-center justify-center gap-5 bg-pop text-center text-paper">
-      <div className="anim-wobble text-8xl">{ch.character}</div>
-      <div className="sticker anim-pop bg-paper p-4 text-lg font-semibold text-ink" key={step + "-" + verdict}>
-        {verdict ? fill(ch.verdict, c) : step === 0 ? fill(ch.intro, c) : fill(ch.complaints[step - 1] ?? "", c)}
-      </div>
-
-      {!doneComplaints && !verdict && (
-        <button className="btn-goofy w-full bg-sun text-lg text-ink" onClick={() => setStep((s) => s + 1)}>
-          {step === 0 ? "Bolo bolo, kya complaint hai? 🙄" : step < ch.complaints.length ? "Aur? 😒" : "Bas?"}
-        </button>
-      )}
-
-      {doneComplaints && !verdict && (
+    <div className="safe-screen flex flex-col items-center gap-4 bg-pop pt-16 text-center text-paper">
+      <span className="sticker bg-paper px-3 py-1 text-sm font-bold text-ink">📝 Complaints: {count}/{ch.complaints.length}</span>
+      {phase !== "boss" && (
         <>
-          <p className="font-hand text-2xl">{dodge === 0 ? "Ab ye button dabao..." : fill(ch.buttonDodges[dodge - 1] ?? "", c)}</p>
-          <button
-            className="btn-goofy bg-sun text-lg text-ink transition-transform duration-200"
-            style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
-            onClick={press}
-          >
-            {fill(ch.buttonLabel, c)}
-          </button>
+          <Movable id="chaos.frog" c={c}>
+            <button aria-label="Frog ko tap karo" key={taps} className={`relative select-none text-8xl ${taps ? "anim-squish" : "anim-wobble"}`} onClick={tapFrog}>
+              {ch.character}
+              <span className="absolute -right-4 -top-2 text-4xl">{face}</span>
+            </button>
+          </Movable>
+          <Movable id="chaos.bubble" c={c} className="w-full">
+            <div className="sticker anim-pop w-full bg-paper p-4 text-lg font-semibold text-ink" key={bubble}>{phase === "verdict" ? fill(ch.verdict, c) : bubble}</div>
+          </Movable>
+          {achv && <p key={achv} className="anim-pop rounded-full bg-sun px-3 py-1 text-sm font-bold text-ink">{achv}</p>}
         </>
       )}
 
-      {verdict && (
+      {phase === "talk" && (
+        <div className="flex w-full flex-col gap-3">
+          <button className="btn-goofy w-full bg-sun text-lg text-ink" onClick={nextComplaint}>
+            {count === 0 ? "Bolo bolo, kya complaint hai? 🙄" : count < ch.complaints.length ? "Aur? 😒" : "Bas? Ab kya? 😅"}
+          </button>
+          <button className="text-sm font-bold underline" onClick={() => setPhase(ch.bossEnabled ? "boss" : "button")}>Complaints skip karo ⏭</button>
+        </div>
+      )}
+      {phase === "boss" && <FrogBoss c={c} onDone={(msg) => { setBubble(msg); setPhase("button"); }} />}
+      {phase === "button" && <Runaway c={c} onCaught={() => setPhase("verdict")} />}
+      {phase === "verdict" && (
         <>
           <div className="anim-pop text-5xl">🔨⚖️</div>
-          <button className="btn-goofy w-full bg-sun text-lg text-ink" onClick={onNext}>
-            {fill(ch.nextButton, c)}
-          </button>
+          <button className="btn-goofy w-full bg-sun text-lg text-ink" onClick={onNext}>{fill(ch.nextButton, c)}</button>
         </>
       )}
     </div>
   );
 }
 
+function FrogBoss({ c, onDone }: { c: GiftConfig; onDone: (msg: string) => void }) {
+  const ch = c.chaos;
+  const goal = Math.max(1, ch.bossTaps);
+  const [hp, setHp] = useState(goal);
+  const [left, setLeft] = useState(Math.max(1, ch.bossSeconds));
+  const [started, setStarted] = useState(false);
+  const done = useRef(false);
+  const finish = (m: string) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(m);
+  };
+  useEffect(() => {
+    if (!started) return;
+    const t = setInterval(() => setLeft((l) => l - 1), 1000);
+    return () => clearInterval(t);
+  }, [started]);
+  useEffect(() => {
+    if (started && left <= 0) finish(fill(ch.bossLose, c));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left, started]);
+
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <p className="sticker bg-paper p-3 font-bold text-ink">{fill(ch.bossTitle, c)}</p>
+      <div className="h-5 w-full overflow-hidden rounded-full border-[3px] border-ink bg-paper">
+        <div className="h-full bg-destructive transition-all" style={{ width: `${(hp / goal) * 100}%` }} />
+      </div>
+      <p className="font-black">{started ? `⏱ ${left}s · Gussa: ${hp}` : `${goal} taps, ${ch.bossSeconds} second`}</p>
+      <button
+        aria-label="Boss frog ko tap karo"
+        className="anim-wobble select-none text-[7rem] active:scale-90"
+        onClick={() => {
+          if (!started) setStarted(true);
+          sfx("good");
+          const n = hp - 1;
+          setHp(n);
+          if (n <= 0) finish(fill(ch.bossWin, c));
+        }}
+      >
+        {c.chaos.character}
+        <span className="text-5xl">{hp > goal / 2 ? "🤬" : hp > 0 ? "😠" : "😌"}</span>
+      </button>
+      <button className="text-sm font-bold underline" onClick={() => finish("Boss fight skip? Theek hai, darpok 😏")}>Boss skip karo ⏭</button>
+    </div>
+  );
+}
+
+function Runaway({ c, onCaught }: { c: GiftConfig; onCaught: () => void }) {
+  const ch = c.chaos;
+  const max = Math.max(0, ch.buttonAttempts);
+  const [tries, setTries] = useState(0);
+  const [pos, setPos] = useState({ x: 50, y: 50 });
+  const [caught, setCaught] = useState(false);
+  const catchable = tries >= max;
+  const dodge = () => {
+    if (catchable || caught) return;
+    let nx = 50, ny = 50;
+    for (let i = 0; i < 6; i++) {
+      nx = 22 + Math.random() * 56;
+      ny = 15 + Math.random() * 70;
+      if (Math.hypot(nx - pos.x, ny - pos.y) > 25) break;
+    }
+    setPos({ x: nx, y: ny });
+    setTries((t) => t + 1);
+    sfx("click");
+  };
+  const grab = () => {
+    setCaught(true);
+    sfx("win");
+  };
+
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <p className="font-hand text-2xl">{caught ? fill(ch.buttonCaught, c) : tries === 0 ? "Ab ye button dabao..." : fill(ch.buttonDodges[(tries - 1) % Math.max(1, ch.buttonDodges.length)] ?? "", c)}</p>
+      <p className="text-sm font-bold">Failed attempts: {tries}</p>
+      <Movable id="chaos.runaway" c={c} className="w-full">
+        <div className="relative h-56 w-full rounded-3xl border-[3px] border-dashed border-paper/60">
+          {!caught ? (
+            <button
+              className="btn-goofy absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-sun text-base text-ink transition-all duration-200"
+              style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+              onPointerEnter={(e) => e.pointerType === "mouse" && dodge()}
+              onPointerDown={(e) => {
+                if (!catchable) {
+                  e.preventDefault();
+                  dodge();
+                }
+              }}
+              onClick={() => catchable && grab()}
+            >
+              {catchable ? "Okay okay, dabao 😮‍💨" : fill(ch.buttonLabel, c)}
+            </button>
+          ) : (
+            <div className="grid h-full place-items-center text-6xl">🥟🎉</div>
+          )}
+        </div>
+      </Movable>
+      {caught ? (
+        <button className="btn-goofy w-full bg-sun text-lg text-ink" onClick={onCaught}>Faisla sunao ⚖️</button>
+      ) : (
+        <button className="text-sm font-bold underline" onClick={grab}>{fill(ch.easyButtonLabel, c)}</button>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Boxes ---------------- */
 function Surprises({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
   const list = c.surprises.filter((s) => s.visible);
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [active, setActive] = useState<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+  const [active, setActive] = useState<Surprise | null>(null);
   const [nag, setNag] = useState(false);
-  const opened = Object.keys(open).length;
-  const current = list.find((s) => s.id === active);
+  const opened = list.filter((s) => open[s.id]).length;
+  const all = list.length > 0 && opened === list.length;
+
+  const tap = (s: Surprise) => {
+    if (opening) return; // block duplicate reveals mid-animation
+    if (open[s.id]) return setActive(s);
+    setOpening(s.id);
+    sfx("power");
+    setTimeout(() => {
+      setOpen((o) => ({ ...o, [s.id]: true }));
+      setOpening(null);
+      setActive(s);
+    }, 550);
+  };
 
   return (
-    <div className="safe-screen flex flex-col gap-5 bg-paper bg-dots">
-      <h2 className="font-display text-3xl font-black leading-tight">{fill(c.surprisesIntro.title, c)}</h2>
+    <div className="safe-screen flex flex-col gap-4 bg-paper bg-dots pt-16">
+      <Movable id="surprises.title" c={c}><h2 className="font-display text-3xl font-black leading-tight">{fill(c.surprisesIntro.title, c)}</h2></Movable>
       <p className="font-semibold">{fill(c.surprisesIntro.hint, c)}</p>
-      <div className="grid grid-cols-2 gap-4">
-        {list.map((s, i) => (
-          <button
-            key={s.id}
-            className={`sticker flex aspect-square flex-col items-center justify-center gap-2 p-3 font-bold ${open[s.id] ? "bg-sun" : i % 2 ? "bg-pop text-paper" : "bg-paper"}`}
-            onClick={() => {
-              setOpen((o) => ({ ...o, [s.id]: true }));
-              setActive(s.id);
-            }}
-          >
-            <span className={`text-5xl ${open[s.id] ? "" : "anim-wobble"}`}>{open[s.id] ? "✨" : s.emoji}</span>
-            <span>{fill(s.label, c)}</span>
-          </button>
-        ))}
-      </div>
+      <Movable id="surprises.grid" c={c}>
+        <div className="grid grid-cols-2 gap-4">
+          {list.map((s, i) => (
+            <button
+              key={s.id}
+              disabled={!!opening && opening !== s.id}
+              className={`sticker flex aspect-square flex-col items-center justify-center gap-2 p-3 font-bold transition-transform active:scale-95 disabled:opacity-60 ${open[s.id] ? "bg-sun" : i % 3 === 0 ? "bg-pop text-paper" : i % 3 === 1 ? "bg-accent-fun text-paper" : "bg-paper"}`}
+              onClick={() => tap(s)}
+            >
+              <span className={`text-5xl ${opening === s.id ? `box-${s.anim ?? "pop"}` : open[s.id] ? "" : "anim-wobble"}`}>{open[s.id] ? "✅" : s.emoji}</span>
+              <span>{fill(s.label, c)}</span>
+            </button>
+          ))}
+        </div>
+      </Movable>
       <p className="text-center font-bold">{opened}/{list.length} khul gaye 👀</p>
+      {all && <p className="anim-pop sticker bg-accent-fun p-3 text-center font-bold text-paper">{fill(c.surprisesIntro.allOpened, c)}</p>}
+      {all && <Confetti count={30} />}
       {nag && opened === 0 && <p className="anim-shake text-center font-hand text-2xl">{fill(c.surprisesIntro.lockedHint, c)}</p>}
-      <button
-        className="btn-goofy mt-auto w-full bg-pop text-lg text-paper"
-        onClick={() => (opened === 0 && list.length > 0 && !nag ? setNag(true) : onNext())}
-      >
-        {fill(c.surprisesIntro.nextButton, c)}
+      <button className="btn-goofy mt-auto w-full bg-pop text-lg text-paper" onClick={() => (opened === 0 && list.length > 0 && !nag ? setNag(true) : onNext())}>
+        {nag && opened === 0 ? "Nahi, seedha aage chalo ➡️" : fill(c.surprisesIntro.nextButton, c)}
       </button>
 
-      {current && (
+      {active && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-6" onClick={() => setActive(null)}>
-          <div className="sticker anim-pop w-full max-w-sm bg-paper p-6 text-center" onClick={(e) => e.stopPropagation()}>
-            <div className="text-6xl">{current.emoji}</div>
-            <p className="mt-4 text-xl font-semibold leading-snug">{fill(current.message, c)}</p>
+          <div role="dialog" className="sticker anim-pop w-full max-w-sm bg-paper p-6 text-center text-ink" onClick={(e) => e.stopPropagation()}>
+            <div className="text-6xl">{active.emoji}</div>
+            <p className="mt-4 text-xl font-semibold leading-snug">{fill(active.message, c)}</p>
+            {active.reward && <p className="mt-3 rounded-full bg-sun px-3 py-1 font-bold">🏅 {fill(active.reward, c)}</p>}
             <button className="btn-goofy mt-6 w-full bg-sun text-lg" onClick={() => setActive(null)}>Hehe, band karo 🙈</button>
           </div>
         </div>
@@ -193,29 +434,79 @@ function Surprises({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
   );
 }
 
+/* ---------------- Finale ---------------- */
 function Finale({ c, onReplay }: { c: GiftConfig; onReplay: () => void }) {
   const f = c.finale;
-  const [last, setLast] = useState(false);
+  const candles = Math.min(10, Math.max(0, f.candles));
+  const [out, setOut] = useState<boolean[]>(() => Array(candles).fill(false));
+  const [joke, setJoke] = useState<string | null>(null);
+  const [secret, setSecret] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const achv = useMemo(() => pick(f.achievements), [f.achievements]);
+  const allOut = candles > 0 && out.every(Boolean);
+  useEffect(() => sfx("win"), []);
+
   return (
-    <div className="safe-screen relative flex flex-col items-center justify-center gap-6 bg-finale text-center text-paper">
-      <Confetti count={last ? 70 : 35} items={last ? "❤️💖💛✨🌸" : "🎉🎊✨🎈🎂⭐"} />
-      <p className="anim-pop font-hand text-3xl text-sun">{fill(f.preTitle, c)}</p>
-      <div className="anim-float text-8xl">🎂</div>
-      <h1 className="anim-pop font-display text-4xl font-black leading-tight">{fill(f.title, c)}</h1>
-      <p className="relative z-10 text-lg leading-relaxed">{fill(f.message, c)}</p>
-      <p className="font-hand text-3xl text-sun">{fill(f.signoff, c)}</p>
-      {!last ? (
-        <button className="btn-goofy anim-wobble relative z-10 w-full bg-pop text-xl text-paper" onClick={() => setLast(true)}>
-          {fill(f.lastButton, c)}
-        </button>
-      ) : (
-        <div className="sticker anim-pop relative z-10 bg-paper p-5 text-xl font-semibold text-ink">{fill(f.lastMessage, c)}</div>
-      )}
-      {last && (
-        <button className="btn-goofy relative z-10 w-full bg-sun text-lg text-ink" onClick={onReplay}>
-          {fill(f.replayButton, c)}
-        </button>
-      )}
+    <div className="safe-screen relative flex flex-col items-center justify-center gap-5 overflow-hidden bg-finale pt-16 text-center text-paper">
+      <Confetti key={burst} count={c.particles + (allOut ? 30 : 0)} />
+      <Movable id="finale.balloons" c={c} className="pointer-events-none absolute left-2 top-14">
+        <div className="flex gap-1 text-4xl"><span className="anim-float">🎈</span><span className="anim-float [animation-delay:.6s]">🎈</span></div>
+      </Movable>
+      <Movable id="finale.stars" c={c} className="pointer-events-none absolute right-3 top-24">
+        <div className="anim-wobble text-3xl">⭐✨</div>
+      </Movable>
+      <p className="anim-pop relative z-10 font-hand text-3xl text-sun">{fill(f.preTitle, c)}</p>
+      <Movable id="finale.heading" c={c}>
+        <h1 className="anim-pop font-display text-4xl font-black leading-tight">{fill(f.title, c)}</h1>
+      </Movable>
+
+      <Movable id="finale.cake" c={c}>
+        <div className="flex flex-col items-center">
+          <div className="flex gap-2">
+            {out.map((o, i) => (
+              <button
+                key={i}
+                aria-label={`Candle ${i + 1} bujhao`}
+                className="flex flex-col items-center"
+                onClick={() => {
+                  if (o) return;
+                  sfx("click");
+                  setOut((a) => {
+                    const n = a.map((v, j) => (j === i ? true : v));
+                    if (n.every(Boolean)) setBurst((b) => b + 1);
+                    return n;
+                  });
+                }}
+              >
+                <span className={`text-xl ${o ? "opacity-0" : "anim-blink"}`}>🔥</span>
+                <span className="h-7 w-2 rounded bg-sun" />
+              </button>
+            ))}
+          </div>
+          <div className="anim-float text-8xl leading-none">🎂</div>
+        </div>
+      </Movable>
+      {candles > 0 && <p className="relative z-10 font-bold text-sun">{allOut ? fill(f.candlesDone, c) : fill(f.candleHint, c)}</p>}
+
+      <p className="relative z-10 whitespace-pre-line text-left text-lg leading-relaxed">{fill(f.message, c)}</p>
+      <p className="relative z-10 font-hand text-3xl text-sun">{fill(f.signoff, c)}</p>
+      {achv && <p className="sticker relative z-10 bg-sun px-3 py-2 font-bold text-ink">{fill(achv, c)}</p>}
+
+      <Movable id="finale.buttons" c={c} className="relative z-10 w-full">
+        <div className="flex w-full flex-col gap-3">
+          {joke && <div key={joke} className="sticker anim-pop bg-paper p-4 text-lg font-semibold text-ink">{fill(joke, c)}</div>}
+          {f.jokes.length > 0 && (
+            <button className="btn-goofy w-full bg-accent-fun text-xl text-paper" onClick={() => { setJoke((j) => pick(f.jokes, j ?? undefined) ?? null); setBurst((b) => b + 1); sfx("power"); }}>
+              {fill(f.jokeButton, c)}
+            </button>
+          )}
+          {f.secretMessage.trim() && (
+            secret ? <div className="sticker anim-pop bg-sun p-4 font-semibold text-ink">{fill(f.secretMessage, c)}</div>
+              : <button className="btn-goofy w-full bg-paper text-lg text-ink" onClick={() => setSecret(true)}>{fill(f.secretButton, c)}</button>
+          )}
+          <button className="btn-goofy w-full bg-sun text-lg text-ink" onClick={onReplay}>{fill(f.replayButton, c)}</button>
+        </div>
+      </Movable>
     </div>
   );
 }
