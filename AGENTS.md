@@ -11,3 +11,5 @@
 
 - Gift content lives as one JSON row (`gifts`, id "main") read/written only via server functions in `src/lib/gift.functions.ts` using the admin client; writes require a creator password hash. Why: no accounts needed, recipient reads on any device.
 - All recipient text/settings come from `GiftConfig` (`src/lib/gift-config.ts`); add new copy there and expose it in the `/edit` SECTIONS list. Why: every recipient-facing message must be editable.
+- Recipient stages live in `src/components/gift/` (Experience.tsx = flow + core stages, Extras.tsx = quiz/balloons/wheel, CatchGame.tsx, fx.tsx = sound/typing/Movable); stage order is the fixed list in `Experience`, each optional stage gated by a `show*` flag. Why: one place to add or reorder stages.
+- Editor drag positions are stored in `GiftConfig.layout[id]` as offsets in container-width units (cqw) and applied by `<Movable>`; new draggable objects must be listed in `MOVABLES`. Why: positions stay responsive on any screen.

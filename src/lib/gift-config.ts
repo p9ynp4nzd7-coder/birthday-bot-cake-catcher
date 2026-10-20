@@ -100,15 +100,28 @@ export type GiftConfig = {
     secretMessage: string;
     replayButton: string;
   };
+  quiz: { title: string; intro: string; questions: string[]; reactions: string[]; resultTitle: string; resultBody: string; nextButton: string };
+  balloons: { title: string; hint: string; count: number; messages: string[]; bombChance: number; bombLine: string; doneLine: string; nextButton: string };
+  wheel: { title: string; hint: string; prizes: string[]; spinButton: string; maxSpins: number; outOfSpins: string; nextButton: string };
+  showQuiz: boolean;
+  showBalloons: boolean;
+  showWheel: boolean;
   layout: Record<string, Partial<LayoutItem>>;
 };
 
-export const MOVABLES: { id: string; label: string; stage: "opening" | "game" | "chaos" | "surprises" | "finale" }[] = [
+export type StageId = "opening" | "game" | "quiz" | "chaos" | "balloons" | "surprises" | "wheel" | "finale";
+
+export const MOVABLES: { id: string; label: string; stage: StageId }[] = [
   { id: "opening.robot", label: "Robot", stage: "opening" },
   { id: "opening.error", label: "Error box", stage: "opening" },
   { id: "opening.buttons", label: "Opening buttons", stage: "opening" },
   { id: "opening.heading", label: "Opening heading", stage: "opening" },
   { id: "game.title", label: "Game title", stage: "game" },
+  { id: "quiz.title", label: "Quiz heading", stage: "quiz" },
+  { id: "balloons.title", label: "Balloon heading", stage: "balloons" },
+  { id: "balloons.field", label: "Balloon area", stage: "balloons" },
+  { id: "wheel.title", label: "Wheel heading", stage: "wheel" },
+  { id: "wheel.wheel", label: "Wheel", stage: "wheel" },
   { id: "chaos.frog", label: "Frog", stage: "chaos" },
   { id: "chaos.bubble", label: "Frog speech bubble", stage: "chaos" },
   { id: "chaos.runaway", label: "Runaway button area", stage: "chaos" },
@@ -222,7 +235,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     nextButton: "Faisla manzoor ✅",
   },
   surprisesIntro: {
-    title: "Suspicious dabbe 👀",
+    title: "Mission 5: Suspicious dabbe 👀",
     hint: "Har dabbe ko tap karke kholo. Saare kholne zaroori nahi... par khologe toh maza aayega 😏",
     nextButton: "Final reveal 🎉",
     lockedHint: "Ek dabba toh kholo kam se kam 🥺",
@@ -263,6 +276,50 @@ export const DEFAULT_CONFIG: GiftConfig = {
     secretMessage: "[Optional: yahan ek dosti wala secret message likho. Khaali chhodo toh button nahi dikhega.]",
     replayButton: "Shuru se dekho 🔁",
   },
+  quiz: {
+    title: "Mission 2: Birthday IQ Test 🧠",
+    intro: "Ek bahut hi serious exam. Galat jawab dene par koi saza nahi... sirf thodi si sharam 😌",
+    questions: [
+      "Birthday pe sabse zaroori cheez kya hai? | Cake 🎂 | Aur cake 🍰 | Doosre ka cake 🧁 | Sab ka cake 🎂🎂",
+      "Agar karela birthday pe aaye toh kya karein? | Bhaga do 🏃 | Frog ko de do 🐸 | Ignore 🙈 | Police bulao 🚓",
+      "Robot ne system kyun crash kiya? | Birthday energy ⚡ | Salary nahi mili 💸 | Bore ho gaya 😴 | Sab upar wale 🤷",
+      "Ek saal aur bade hone ka matlab? | +1 experience 📈 | +1 candle 🕯️ | +1 excuse 🎟️ | +1 samosa 🥟",
+    ],
+    reactions: ["Sahi jawab! Waise koi galat jawab tha hi nahi 😎", "Bilkul sahi! +10 IQ points 🧠", "Examiner impressed hai 🤓", "Ye jawab history mein likha jayega 📜", "Hmm... chalo maan lete hain ✅"],
+    resultTitle: "Result: {score}/{total} — Certified Birthday Genius 🎓",
+    resultBody: "Examiner ne paper check kiya aur bola: 'Itna confident jawab maine kabhi nahi dekha.' Certificate courier se aayega (kabhi nahi) 📬",
+    nextButton: "Agla mission ➡️",
+  },
+  balloons: {
+    title: "Mission 4: Balloon Bhaukaal 🎈",
+    hint: "Saare balloons phodo! Har balloon mein kuch na kuch hai. Kuch mein... dhamaka 💣",
+    count: 9,
+    messages: [
+      "Pop! Tumhe mila: 1 free nap coupon 😴",
+      "Pop! Ye balloon khaali tha. Bilkul tumhare Monday ki tarah.",
+      "Pop! Fact: Balloons ko bhi birthday pe phoota jana pasand hai 🎈",
+      "Pop! Reward: 5 minute ki extra neend ⏰",
+      "Pop! Andar se ek chhota sa 'Happy Birthday' nikla 🥳",
+      "Pop! Samose ki khushboo aayi 🥟",
+      "Pop! Ye balloon frog ne bheja tha. Usne bola sorry 🐸",
+    ],
+    bombChance: 15,
+    bombLine: "💥 BOOM! Ye nakli bomb tha. Daro mat, sirf confetti hai 🎊",
+    doneLine: "Saare balloons khatam! Achievement: Balloon Assassin 🎯",
+    nextButton: "Aage chalo ➡️",
+  },
+  wheel: {
+    title: "Mission 6: Kismat ka Chakka 🎡",
+    hint: "Wheel ghumao aur dekho aaj tumhari kismat mein kya hai!",
+    prizes: ["Imaginary samosa 🥟", "Unlimited birthday excuses 🎟️", "Ek din ki chhutti 🏖️", "Frog ka autograph 🐸", "Robot ki maafi 🤖", "Double cake 🎂🎂", "Kuch nahi 😂", "VIP treatment 👑"],
+    spinButton: "Ghumao! 🎡",
+    maxSpins: 3,
+    outOfSpins: "Spins khatam! Kismat ne bola: 'Bas kar, aur kitna loge?' 😂",
+    nextButton: "Final reveal 🎉",
+  },
+  showQuiz: true,
+  showBalloons: true,
+  showWheel: true,
   layout: {},
 };
 
@@ -281,6 +338,9 @@ export function mergeConfig(raw: unknown): GiftConfig {
     surprisesIntro: { ...d.surprisesIntro, ...(r.surprisesIntro ?? {}) },
     finale: { ...d.finale, ...(r.finale ?? {}) },
     surprises: Array.isArray(r.surprises) ? r.surprises : d.surprises,
+    quiz: { ...d.quiz, ...(r.quiz ?? {}) },
+    balloons: { ...d.balloons, ...(r.balloons ?? {}) },
+    wheel: { ...d.wheel, ...(r.wheel ?? {}) },
     layout: r.layout && typeof r.layout === "object" ? r.layout : {},
   };
   merged.opening.robotLines = arr(merged.opening.robotLines, d.opening.robotLines);
@@ -290,6 +350,10 @@ export function mergeConfig(raw: unknown): GiftConfig {
   merged.chaos.rareLines = arr(merged.chaos.rareLines, d.chaos.rareLines);
   merged.chaos.buttonDodges = arr(merged.chaos.buttonDodges, d.chaos.buttonDodges);
   merged.finale.achievements = arr(merged.finale.achievements, d.finale.achievements);
+  merged.quiz.questions = arr(merged.quiz.questions, d.quiz.questions);
+  merged.quiz.reactions = arr(merged.quiz.reactions, d.quiz.reactions);
+  merged.balloons.messages = arr(merged.balloons.messages, d.balloons.messages);
+  merged.wheel.prizes = arr(merged.wheel.prizes, d.wheel.prizes);
   merged.finale.jokes = arr(merged.finale.jokes, d.finale.jokes);
   if (!["easy", "normal", "hard", "custom"].includes(merged.game.difficulty)) merged.game.difficulty = "normal";
   return merged;
