@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { checkPassword, getGift, saveGift } from "@/lib/gift.functions";
-import { DEFAULT_CONFIG, mergeConfig, type GiftConfig } from "@/lib/gift-config";
+import { DEFAULT_CONFIG, MOVABLES, layoutOf, mergeConfig, type BoxAnim, type GiftConfig, type LayoutItem, type StageId, type Surprise } from "@/lib/gift-config";
 import { Experience } from "@/components/gift/Experience";
+import { EditContext } from "@/components/gift/fx";
 
 export const Route = createFileRoute("/edit")({
   head: () => ({
@@ -217,12 +218,22 @@ function Editor() {
   const [section, setSection] = useState("basics");
   const [previewStage, setPreviewStage] = useState<Stage>("opening");
   const [fullPreview, setFullPreview] = useState(false);
+  const [mode, setMode] = useState<"play" | "arrange">("play");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [snap, setSnap] = useState(false);
   const [password, setPassword] = useState("");
   const [unlocked, setUnlocked] = useState(!loaded.hasPassword);
   const [status, setStatus] = useState<{ kind: "idle" | "saving" | "ok" | "err"; msg?: string }>({ kind: "idle" });
   const [hasPw, setHasPw] = useState(loaded.hasPassword);
 
   const dirty = JSON.stringify(cfg) !== JSON.stringify(savedRef.current);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   useEffect(() => {
     const pw = sessionStorage.getItem(PW_KEY);
@@ -323,17 +334,51 @@ function Editor() {
           <div className="space-y-4 rounded-xl border bg-background p-4">
             {sec.fields.map((f) => <FieldInput key={f.path} f={f} value={getPath(cfg, f.path)} onChange={(v) => update(setPath(cfg, f.path, v))} />)}
             {section === "surprises" && <SurpriseEditor cfg={cfg} update={update} />}
+            {section === "layout" && <LayoutPanel cfg={cfg} update={update} selected={selected} setSelected={setSelected} snap={snap} setSnap={setSnap} jump={(s) => { setPreviewStage(s); setMode("arrange"); }} />}
           </div>
         </div>
 
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <p className="mb-2 text-center text-sm text-muted-foreground">Live preview — tap a section tab to jump here</p>
-          <div className="mx-auto h-[720px] w-[360px] overflow-y-auto rounded-[2.5rem] border-[10px] border-foreground bg-background" style={{ transform: "translateZ(0)" }}>
-            <Experience key={previewStage} c={cfg} startAt={previewStage} />
+          <div className="mb-2 flex items-center justify-center gap-2 text-sm">
+            <button className={`rounded-full border px-3 py-1 font-semibold ${mode === "play" ? "bg-primary text-primary-foreground" : "bg-background"}`} onClick={() => setMode("play")}>🎮 Play</button>
+            <button className={`rounded-full border px-3 py-1 font-semibold ${mode === "arrange" ? "bg-primary text-primary-foreground" : "bg-background"}`} onClick={() => { setMode("arrange"); setSection("layout"); }}>✋ Arrange</button>
+            <select className="rounded-md border bg-background px-2 py-1" value={previewStage} onChange={(e) => setPreviewStage(e.target.value as Stage)}>
+              {(["opening", "game", "quiz", "chaos", "balloons", "surprises", "wheel", "finale"] as Stage[]).map((s) => <option key={s}>{s}</option>)}
+            </select>
           </div>
+          <div
+            className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.5rem] border-[10px] border-foreground bg-background"
+            style={{ transform: "translateZ(0)" }}
+            onClickCapture={(e) => { if (mode === "arrange") { e.preventDefault(); e.stopPropagation(); } }}
+          >
+            {mode === "arrange" ? (
+              <EditContext.Provider value={{ selected, select: setSelected, snap, commit: (id, p) => update({ ...cfg, layout: { ...cfg.layout, [id]: { ...layoutOf(cfg, id), ...p } } }) }}>
+                <Experience key={"a" + previewStage} c={cfg} startAt={previewStage} editing />
+              </EditContext.Provider>
+            ) : (
+              <Experience key={previewStage} c={cfg} startAt={previewStage} editing />
+            )}
+          </div>
+          <p className="mt-2 text-center text-xs text-muted-foreground">{mode === "arrange" ? "Drag outlined objects. Switch to Play to tap through." : "Fully playable. Pick a stage above to jump."}</p>
         </div>
       </div>
     </div>
+  );
+}
+
+function NumberInput({ f, value, onChange }: { f: Field; value: number; onChange: (v: number) => void }) {
+  const [txt, setTxt] = useState(String(value));
+  useEffect(() => setTxt(String(value)), [value]);
+  const min = f.min ?? 0, max = f.max ?? 9999;
+  const n = Number(txt);
+  const bad = txt === "" || Number.isNaN(n) || n < min || n > max;
+  return (
+    <>
+      <input type="number" step="any" min={min} max={max} className={`w-full rounded-md border bg-background px-3 py-2 text-sm ${bad ? "border-destructive" : ""}`} value={txt}
+        onChange={(e) => { setTxt(e.target.value); const v = Number(e.target.value); if (e.target.value !== "" && !Number.isNaN(v) && v >= min && v <= max) onChange(v); }}
+        onBlur={() => bad && setTxt(String(value))} />
+      {bad && <span className="mt-1 block text-xs text-destructive">Enter a number from {min} to {max}. Using {value} until fixed.</span>}
+    </>
   );
 }
 
@@ -343,9 +388,9 @@ function FieldInput({ f, value, onChange }: { f: Field; value: unknown; onChange
     <label className="block">
       <span className="mb-1 block text-sm font-semibold">{f.label}</span>
       {f.kind === "long" ? <textarea className={base} rows={3} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />
-        : f.kind === "list" ? <textarea className={base} rows={4} value={(value as string[]).join("\n")} onChange={(e) => onChange(e.target.value.split("\n"))} />
+        : f.kind === "list" ? <textarea className={base} rows={5} value={((value as string[]) ?? []).join("\n")} onChange={(e) => onChange(e.target.value.split("\n"))} />
         : f.kind === "color" ? <input type="color" className="h-10 w-20 rounded border" value={String(value)} onChange={(e) => onChange(e.target.value)} />
-        : f.kind === "number" ? <input type="number" min={1} className={base} value={Number(value)} onChange={(e) => onChange(Math.max(1, Number(e.target.value) || 1))} />
+        : f.kind === "number" ? <NumberInput f={f} value={Number(value)} onChange={onChange} />
         : f.kind === "bool" ? <input type="checkbox" className="h-5 w-5" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
         : f.kind === "select" ? <select className={base} value={String(value)} onChange={(e) => onChange(e.target.value)}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
         : <input className={base} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />}
@@ -353,28 +398,73 @@ function FieldInput({ f, value, onChange }: { f: Field; value: unknown; onChange
   );
 }
 
+function LayoutPanel({ cfg, update, selected, setSelected, snap, setSnap, jump }: {
+  cfg: GiftConfig; update: (c: GiftConfig) => void; selected: string | null; setSelected: (s: string) => void; snap: boolean; setSnap: (b: boolean) => void; jump: (s: Stage) => void;
+}) {
+  const it = selected ? layoutOf(cfg, selected) : null;
+  const patch = (p: Partial<LayoutItem>) => selected && update({ ...cfg, layout: { ...cfg.layout, [selected]: { ...layoutOf(cfg, selected), ...p } } });
+  const slider = (k: keyof LayoutItem, label: string, min: number, max: number, step: number) => it && (
+    <label className="block text-sm">
+      <span className="flex justify-between font-semibold"><span>{label}</span><span>{Number(it[k]).toFixed(step < 1 ? 2 : 0)}</span></span>
+      <input type="range" className="w-full" min={min} max={max} step={step} value={Number(it[k])} disabled={!!it.locked && (k === "x" || k === "y")} onChange={(e) => patch({ [k]: Number(e.target.value) })} />
+    </label>
+  );
+  return (
+    <div className="space-y-3 border-t pt-4">
+      <p className="text-sm text-muted-foreground">Switch the preview to <b>✋ Arrange</b>, then click any outlined object and drag it. Buttons don't fire while arranging. Positions are relative to the phone width, so they scale on every screen.</p>
+      <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={snap} onChange={(e) => setSnap(e.target.checked)} /> Snap to grid</label>
+      <select className="w-full rounded-md border bg-background px-3 py-2 text-sm" value={selected ?? ""} onChange={(e) => { setSelected(e.target.value); const m = MOVABLES.find((x) => x.id === e.target.value); if (m) jump(m.stage); }}>
+        <option value="" disabled>Choose an object…</option>
+        {MOVABLES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+      </select>
+      {it && (
+        <div className="space-y-2 rounded-lg border p-3">
+          {slider("x", "Horizontal", -50, 50, 0.5)}
+          {slider("y", "Vertical", -80, 80, 0.5)}
+          {slider("scale", "Size", 0.3, 2.5, 0.05)}
+          {slider("rot", "Rotation", -180, 180, 1)}
+          <div className="flex flex-wrap gap-2 pt-1 text-sm">
+            <button className="rounded-md border px-2 py-1" onClick={() => patch({ x: 0 })}>⇔ Center</button>
+            <button className="rounded-md border px-2 py-1" onClick={() => patch({ locked: !it.locked })}>{it.locked ? "🔓 Unlock" : "🔒 Lock position"}</button>
+            <button className="rounded-md border px-2 py-1" onClick={() => patch({ z: it.z + 1 })}>⬆ Bring forward</button>
+            <button className="rounded-md border px-2 py-1" onClick={() => patch({ z: it.z - 1 })}>⬇ Send backward</button>
+            <button className="rounded-md border px-2 py-1" onClick={() => { const l = { ...cfg.layout }; delete l[selected!]; update({ ...cfg, layout: l }); }}>↺ Reset this</button>
+          </div>
+        </div>
+      )}
+      <button className="rounded-md border px-3 py-1.5 text-sm text-destructive" onClick={() => confirm("Put every object back to its original spot?") && update({ ...cfg, layout: {} })}>Restore original layout</button>
+    </div>
+  );
+}
+
 function SurpriseEditor({ cfg, update }: { cfg: GiftConfig; update: (c: GiftConfig) => void }) {
   const set = (list: GiftConfig["surprises"]) => update({ ...cfg, surprises: list });
   const list = cfg.surprises;
+  const edit = (id: string, p: Partial<Surprise>) => set(list.map((x) => (x.id === id ? { ...x, ...p } : x)));
   return (
     <div className="space-y-3 border-t pt-4">
       <p className="font-semibold">Surprise boxes (order = order shown)</p>
       {list.map((s, i) => (
         <div key={s.id} className="space-y-2 rounded-lg border p-3">
           <div className="flex gap-2">
-            <input className="w-14 rounded-md border px-2 py-1 text-center" value={s.emoji} onChange={(e) => set(list.map((x) => (x.id === s.id ? { ...x, emoji: e.target.value } : x)))} />
-            <input className="flex-1 rounded-md border px-2 py-1" value={s.label} onChange={(e) => set(list.map((x) => (x.id === s.id ? { ...x, label: e.target.value } : x)))} />
+            <input className="w-14 rounded-md border px-2 py-1 text-center" value={s.emoji} onChange={(e) => edit(s.id, { emoji: e.target.value })} />
+            <input className="flex-1 rounded-md border px-2 py-1" value={s.label} onChange={(e) => edit(s.id, { label: e.target.value })} />
+            <select className="rounded-md border px-2 py-1 text-sm" value={s.anim ?? "pop"} onChange={(e) => edit(s.id, { anim: e.target.value as BoxAnim })}>
+              {["pop", "spin", "shake", "flip"].map((a) => <option key={a}>{a}</option>)}
+            </select>
           </div>
-          <textarea className="w-full rounded-md border px-2 py-1 text-sm" rows={2} value={s.message} onChange={(e) => set(list.map((x) => (x.id === s.id ? { ...x, message: e.target.value } : x)))} />
+          <textarea className="w-full rounded-md border px-2 py-1 text-sm" rows={2} value={s.message} onChange={(e) => edit(s.id, { message: e.target.value })} />
+          <input className="w-full rounded-md border px-2 py-1 text-sm" placeholder="Optional hidden reward / achievement" value={s.reward ?? ""} onChange={(e) => edit(s.id, { reward: e.target.value })} />
           <div className="flex flex-wrap gap-3 text-sm">
-            <label className="flex items-center gap-1"><input type="checkbox" checked={s.visible} onChange={(e) => set(list.map((x) => (x.id === s.id ? { ...x, visible: e.target.checked } : x)))} /> Visible</label>
+            <label className="flex items-center gap-1"><input type="checkbox" checked={s.visible} onChange={(e) => edit(s.id, { visible: e.target.checked })} /> Visible</label>
             <button disabled={i === 0} className="underline disabled:opacity-30" onClick={() => { const l = [...list]; const t = l[i]; l[i] = l[i - 1]!; l[i - 1] = t!; set(l); }}>↑ Up</button>
             <button disabled={i === list.length - 1} className="underline disabled:opacity-30" onClick={() => { const l = [...list]; const t = l[i]; l[i] = l[i + 1]!; l[i + 1] = t!; set(l); }}>↓ Down</button>
-            <button className="text-destructive underline" onClick={() => set(list.filter((x) => x.id !== s.id))}>Delete</button>
+            <button className="underline" onClick={() => { const l = [...list]; l.splice(i + 1, 0, { ...s, id: "s" + Date.now(), label: s.label + " (copy)" }); set(l); }}>Duplicate</button>
+            <button className="text-destructive underline" onClick={() => confirm("Delete this box?") && set(list.filter((x) => x.id !== s.id))}>Delete</button>
           </div>
         </div>
       ))}
-      <button className="rounded-md border px-3 py-1.5 text-sm" onClick={() => set([...list, { id: "s" + Date.now(), emoji: "🎀", label: "Naya dabba", message: "[Apna message likho]", visible: true }])}>+ Add surprise box</button>
+      <button className="rounded-md border px-3 py-1.5 text-sm" onClick={() => set([...list, { id: "s" + Date.now(), emoji: "🎀", label: "Naya dabba", message: "[Apna message likho]", visible: true, anim: "pop" }])}>+ Add surprise box</button>
     </div>
   );
 }
