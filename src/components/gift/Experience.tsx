@@ -333,7 +333,7 @@ function Runaway({ c, onCaught }: { c: GiftConfig; onCaught: () => void }) {
     if (catchable || caught) return;
     let nx = 50, ny = 50;
     for (let i = 0; i < 6; i++) {
-      nx = 22 + Math.random() * 56;
+      nx = 32 + Math.random() * 36;
       ny = 15 + Math.random() * 70;
       if (Math.hypot(nx - pos.x, ny - pos.y) > 25) break;
     }
