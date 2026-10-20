@@ -6,6 +6,7 @@
 - [x] Frog: complaints, tap reactions, rare lines, mini boss, runaway button
 - [x] Surprise boxes: animations, rewards, all-opened celebration
 - [x] Finale: candles, achievements, jokes, secret, replay, sound toggle
-- [ ] Add 2-3 more stages (quiz, balloon pop, wheel of fortune)
-- [ ] Editor: new sections, Layout & Motion drag mode, Audio & Effects, validation, unsaved warning, duplicate box
-- [ ] Test full flow in browser
+- [x] Add 2-3 more stages (quiz, balloon pop, wheel of fortune)
+- [x] Editor: new sections, Layout & Motion drag mode, Audio & Effects, validation, unsaved warning, duplicate box
+- [x] Test full flow in browser
+- [ ] Creator fills in real name, nickname, sign-off and personal note (waiting on creator)
