@@ -31,7 +31,9 @@ export function SoundToggle({ defaultOn }: { defaultOn: boolean }) {
     const s = localStorage.getItem("bday-sound");
     if (s) setOn(s === "1");
   }, []);
-  useEffect(() => setMuted(!on), [on]);
+  useEffect(() => {
+    setMuted(!on);
+  }, [on]);
   return (
     <button
       aria-label={on ? "Mute sound" : "Unmute sound"}
