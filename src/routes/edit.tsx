@@ -284,7 +284,7 @@ function Editor() {
     return (
       <div>
         <Experience c={cfg} />
-        <button className="fixed left-3 top-3 z-[60] rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper shadow-lg" onClick={() => setFullPreview(false)}>
+        <button className="fixed bottom-3 left-3 z-[60] rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper shadow-lg" onClick={() => setFullPreview(false)}>
           ← Back to editor
         </button>
       </div>
