@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { fill, pick, type GiftConfig, type Surprise } from "@/lib/gift-config";
+import { fill, pick, type GiftConfig, type StageId, type Surprise } from "@/lib/gift-config";
+import { Balloons, Quiz, Wheel } from "./Extras";
 import { CatchGame } from "./CatchGame";
 import { Movable, SoundToggle, sfx, useTyped } from "./fx";
 
-export type Stage = "opening" | "game" | "chaos" | "surprises" | "finale";
+export type Stage = StageId;
 
 export function themeStyle(c: GiftConfig): CSSProperties {
   return {
@@ -38,13 +39,18 @@ export function Confetti({ count = 40, items = "🎉🎊✨🎈⭐🥳" }: { cou
 }
 
 export function Experience({ c, startAt = "opening", editing = false }: { c: GiftConfig; startAt?: Stage; editing?: boolean }) {
-  const order: Stage[] = ["opening", "game", ...(c.showChaos ? (["chaos"] as Stage[]) : []), ...(c.showSurprises ? (["surprises"] as Stage[]) : []), "finale"];
+  const order: Stage[] = (["opening", "game", "quiz", "chaos", "balloons", "surprises", "wheel", "finale"] as Stage[]).filter(
+    (s) => !(s === "quiz" && !c.showQuiz) && !(s === "chaos" && !c.showChaos) && !(s === "balloons" && !c.showBalloons) && !(s === "surprises" && !c.showSurprises) && !(s === "wheel" && !c.showWheel),
+  );
   const [stage, setStage] = useState<Stage>(startAt);
   const [run, setRun] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const next = () => {
     const i = order.indexOf(stage);
-    setStage(order[Math.min(order.length - 1, i + 1)] ?? "finale");
+    // if current stage was hidden (e.g. editor preview), jump to the next visible one in full order
+    const full: Stage[] = ["opening", "game", "quiz", "chaos", "balloons", "surprises", "wheel", "finale"];
+    const nxt = i >= 0 ? order[i + 1] : full.slice(full.indexOf(stage) + 1).find((s) => order.includes(s));
+    setStage(nxt ?? "finale");
     root.current?.scrollIntoView({ block: "start" });
     if (!editing) window.scrollTo(0, 0);
   };
@@ -60,7 +66,10 @@ export function Experience({ c, startAt = "opening", editing = false }: { c: Gif
       <div key={stage} className="anim-stage">
         {stage === "opening" && <Opening c={c} onNext={next} onSkip={() => setStage("game")} />}
         {stage === "game" && <CatchGame c={c} onDone={next} />}
+        {stage === "quiz" && <Quiz c={c} onNext={next} />}
         {stage === "chaos" && <Chaos c={c} onNext={next} />}
+        {stage === "balloons" && <Balloons c={c} onNext={next} />}
+        {stage === "wheel" && <Wheel c={c} onNext={next} />}
         {stage === "surprises" && <Surprises c={c} onNext={next} />}
         {stage === "finale" && <Finale c={c} onReplay={replay} />}
       </div>
@@ -228,6 +237,7 @@ function Chaos({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
 
   return (
     <div className="safe-screen flex flex-col items-center gap-4 bg-pop pt-16 text-center text-paper">
+      <p className="font-display text-2xl font-black">Mission 3: Mendak Ji ki adalat 🐸</p>
       <span className="sticker bg-paper px-3 py-1 text-sm font-bold text-ink">📝 Complaints: {count}/{ch.complaints.length}</span>
       {phase !== "boss" && (
         <>
