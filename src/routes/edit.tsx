@@ -406,7 +406,7 @@ function Editor() {
           </div>
           <div
             className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.5rem] border-[10px] border-foreground bg-background"
-            style={{ transform: "translateZ(0)" }}
+            style={{ transform: "translateZ(0)", ["--screen-h" as string]: "700px" }}
             onClickCapture={(e) => { if (mode === "arrange") { e.preventDefault(); e.stopPropagation(); } }}
           >
             {mode === "arrange" ? (
