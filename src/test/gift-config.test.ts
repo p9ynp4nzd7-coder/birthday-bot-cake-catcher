@@ -12,7 +12,7 @@ describe("mergeConfig", () => {
     const c = mergeConfig({ name: "Riya" });
     expect(c.showQuiz && c.showBalloons && c.showWheel).toBe(true);
     expect(c.quiz.questions.length).toBe(DEFAULT_CONFIG.quiz.questions.length);
-    expect(c.wheel.prizes.length).toBe(8);
+    expect(c.wheel.prizes.length).toBe(DEFAULT_CONFIG.wheel.prizes.length);
   });
 
   it("replaces old difficulty names with normal", () => {
