@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { fill, pick, type GiftConfig, type StageId, type Surprise } from "@/lib/gift-config";
+import { fill, pick, STAGE_ORDER, visibleStages, type GiftConfig, type StageId, type Surprise } from "@/lib/gift-config";
 import { Balloons, Quiz, Wheel } from "./Extras";
 import { CatchGame } from "./CatchGame";
+import { Memory, Stacker, Whack } from "./MiniGames";
 import { Movable, SoundToggle, sfx, useTyped } from "./fx";
 
 export type Stage = StageId;
@@ -39,16 +40,16 @@ export function Confetti({ count = 40, items = "🎉🎊✨🎈⭐🥳" }: { cou
 }
 
 export function Experience({ c, startAt = "opening", editing = false }: { c: GiftConfig; startAt?: Stage; editing?: boolean }) {
-  const order: Stage[] = (["opening", "game", "quiz", "chaos", "balloons", "surprises", "wheel", "finale"] as Stage[]).filter(
-    (s) => !(s === "quiz" && !c.showQuiz) && !(s === "chaos" && !c.showChaos) && !(s === "balloons" && !c.showBalloons) && !(s === "surprises" && !c.showSurprises) && !(s === "wheel" && !c.showWheel),
-  );
+  const order: Stage[] = visibleStages(c);
   const [stage, setStage] = useState<Stage>(startAt);
+  const levels = order.filter((s) => s !== "opening" && s !== "finale");
+  const level = (levels as Stage[]).indexOf(stage);
   const [run, setRun] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const next = () => {
     const i = order.indexOf(stage);
     // if current stage was hidden (e.g. editor preview), jump to the next visible one in full order
-    const full: Stage[] = ["opening", "game", "quiz", "chaos", "balloons", "surprises", "wheel", "finale"];
+    const full = STAGE_ORDER;
     const nxt = i >= 0 ? order[i + 1] : full.slice(full.indexOf(stage) + 1).find((s) => order.includes(s));
     setStage(nxt ?? "finale");
     root.current?.scrollIntoView({ block: "start" });
@@ -63,10 +64,18 @@ export function Experience({ c, startAt = "opening", editing = false }: { c: Gif
   return (
     <div ref={root} data-stage-root style={themeStyle(c)} className="relative mx-auto min-h-dvh max-w-md overflow-x-hidden bg-paper text-ink" key={run}>
       {!editing && <SoundToggle defaultOn={c.soundDefaultOn} />}
+      {level >= 0 && (
+        <div className="pointer-events-none absolute left-3 top-3 z-[54] rounded-full border-2 border-ink bg-paper px-3 py-1 text-xs font-black text-ink shadow-[2px_3px_0_0_var(--ink)]">
+          Level {level + 1}/{levels.length}
+        </div>
+      )}
       <div key={stage} className="anim-stage">
         {stage === "opening" && <Opening c={c} onNext={next} onSkip={() => setStage("game")} />}
         {stage === "game" && <CatchGame c={c} onDone={next} />}
         {stage === "quiz" && <Quiz c={c} onNext={next} />}
+        {stage === "whack" && <Whack c={c} onDone={next} />}
+        {stage === "memory" && <Memory c={c} onDone={next} />}
+        {stage === "stacker" && <Stacker c={c} onDone={next} />}
         {stage === "chaos" && <Chaos c={c} onNext={next} />}
         {stage === "balloons" && <Balloons c={c} onNext={next} />}
         {stage === "wheel" && <Wheel c={c} onNext={next} />}
@@ -237,7 +246,7 @@ function Chaos({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
 
   return (
     <div className="safe-screen flex flex-col items-center gap-4 bg-pop pt-16 text-center text-paper">
-      <p className="font-display text-2xl font-black">Mission 3: Mendak Ji ki adalat 🐸</p>
+      <p className="font-display text-2xl font-black">{fill(ch.title, c)}</p>
       <span className="sticker bg-paper px-3 py-1 text-sm font-bold text-ink">📝 Complaints: {count}/{ch.complaints.length}</span>
       {phase !== "boss" && (
         <>

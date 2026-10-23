@@ -171,7 +171,7 @@ export function CatchGame({ c, onDone }: { c: GiftConfig; onDone: () => void }) 
   const active = (k: "shield" | "slow" | "magnet") => st[k] > st.elapsed;
 
   return (
-    <div className="safe-screen flex flex-col bg-sun bg-dots text-ink">
+    <div className="safe-screen flex flex-col bg-sun bg-dots pt-14 text-ink">
       <div className="flex items-start justify-between gap-2 pr-12">
         <Movable id="game.title" c={c}><h2 className="font-display text-3xl font-black leading-tight">{fill(g.title, c)}</h2></Movable>
       </div>

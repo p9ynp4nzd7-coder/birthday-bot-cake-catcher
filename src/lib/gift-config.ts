@@ -63,6 +63,7 @@ export type GiftConfig = {
     skipButton: string;
   };
   chaos: {
+    title: string;
     character: string;
     intro: string;
     complaints: string[];
@@ -103,13 +104,61 @@ export type GiftConfig = {
   quiz: { title: string; intro: string; questions: string[]; reactions: string[]; resultTitle: string; resultBody: string; nextButton: string };
   balloons: { title: string; hint: string; count: number; messages: string[]; bombChance: number; bombLine: string; doneLine: string; nextButton: string };
   wheel: { title: string; hint: string; prizes: string[]; spinButton: string; maxSpins: number; outOfSpins: string; nextButton: string };
+  whack: MiniGameText & {
+    seconds: number;
+    target: number;
+    lives: number;
+    upTime: number; // ms a target stays up
+    hitItems: string; // tap these
+    avoidItems: string; // never tap these
+    bonusItem: string;
+    hitLines: string;
+    avoidLines: string;
+    twistLine: string;
+  };
+  memory: MiniGameText & {
+    pairs: string; // emojis, one per pair
+    seconds: number;
+    jokers: boolean;
+    jokerLine: string;
+    matchLines: string;
+    missLines: string;
+  };
+  stacker: MiniGameText & {
+    target: number;
+    lives: number;
+    speed: number;
+    perfectLines: string;
+    trimLines: string;
+    missLines: string;
+    twistLine: string;
+  };
   showQuiz: boolean;
   showBalloons: boolean;
   showWheel: boolean;
+  showWhack: boolean;
+  showMemory: boolean;
+  showStacker: boolean;
   layout: Record<string, Partial<LayoutItem>>;
 };
 
-export type StageId = "opening" | "game" | "quiz" | "chaos" | "balloons" | "surprises" | "wheel" | "finale";
+export type MiniGameText = { title: string; howTo: string; startButton: string; winTitle: string; loseTitle: string; nextButton: string; retryButton: string; skipButton: string };
+
+export type StageId = "opening" | "game" | "quiz" | "whack" | "chaos" | "memory" | "balloons" | "surprises" | "stacker" | "wheel" | "finale";
+
+/** Fixed play order. Optional stages are hidden via their show* flag. */
+export const STAGE_ORDER: StageId[] = ["opening", "game", "quiz", "whack", "chaos", "memory", "balloons", "surprises", "stacker", "wheel", "finale"];
+const SHOW_FLAG: Partial<Record<StageId, keyof GiftConfig>> = {
+  quiz: "showQuiz",
+  whack: "showWhack",
+  chaos: "showChaos",
+  memory: "showMemory",
+  balloons: "showBalloons",
+  surprises: "showSurprises",
+  stacker: "showStacker",
+  wheel: "showWheel",
+};
+export const visibleStages = (c: GiftConfig) => STAGE_ORDER.filter((s) => !SHOW_FLAG[s] || c[SHOW_FLAG[s]!] !== false);
 
 export const MOVABLES: { id: string; label: string; stage: StageId }[] = [
   { id: "opening.robot", label: "Robot", stage: "opening" },
@@ -118,6 +167,9 @@ export const MOVABLES: { id: string; label: string; stage: StageId }[] = [
   { id: "opening.heading", label: "Opening heading", stage: "opening" },
   { id: "game.title", label: "Game title", stage: "game" },
   { id: "quiz.title", label: "Quiz heading", stage: "quiz" },
+  { id: "whack.title", label: "Karela Maaro heading", stage: "whack" },
+  { id: "memory.title", label: "Jodi Milao heading", stage: "memory" },
+  { id: "stacker.title", label: "Cake Tower heading", stage: "stacker" },
   { id: "balloons.title", label: "Balloon heading", stage: "balloons" },
   { id: "balloons.field", label: "Balloon area", stage: "balloons" },
   { id: "wheel.title", label: "Wheel heading", stage: "wheel" },
@@ -166,6 +218,9 @@ export const DEFAULT_CONFIG: GiftConfig = {
       "Arre yaar, robot hoon. Free ka technician nahi!",
       "Meri warranty kal hi khatam hui thi. Perfect timing.",
       "Beep boop. Matlab: chhodo mujhe.",
+      "Maine ChatGPT se poocha. Usne bhi bola 'birthday handle nahi hoga'.",
+      "Mera RAM 2GB hai aur tumhari energy 200GB. Kaise chalega?",
+      "Ek aur tap aur main Windows update chala dunga. 47 minute ka. 😈",
     ],
     fixButton: "🔧 System fix karo",
     fixReplies: [
@@ -179,11 +234,11 @@ export const DEFAULT_CONFIG: GiftConfig = {
     loadingMs: 2200,
     typingSpeed: 28,
     title: "Mission detected: {name} ka birthday 🚨",
-    body: "Aaj ke din ke liye kuch bahut zaroori tasks hain: cake bachana, ek frog ko sambhalna, aur kuch suspicious dabbe kholna. Ready?",
+    body: "Aaj ke din ke liye kuch bahut zaroori tasks hain: cake bachana, karele peetna, ek frog ko sambhalna, cake ki building banana aur kuch suspicious dabbe kholna. Ready?",
     button: "Haan, mission shuru karo 🚀",
   },
   game: {
-    title: "Mission 1: Cake bachao 🎂",
+    title: "Cake bachao 🎂",
     howTo: "Plate ko ungli se left-right ghumao (ya arrow keys / A-D). Cake, gifts, coins pakdo. Karela 🥒, mirchi 🌶️, homework 📚 aur alarm ⏰ se bachna! 🛡️ shield, 🐢 slow-mo aur 🧲 magnet bonus hain.",
     startButton: "Chalo khelte hain 🎮",
     difficulty: "normal",
@@ -208,6 +263,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     skipButton: "Game skip ⏭",
   },
   chaos: {
+    title: "Mendak Ji ki adalat 🐸⚖️",
     character: "🐸",
     intro: "Ruko! Main hoon Mendak Ji, Birthday Complaint Department ka head. Meri complaints suno 😤",
     complaints: [
@@ -216,8 +272,11 @@ export const DEFAULT_CONFIG: GiftConfig = {
       "Cake sabko mila. Mujhe kya mila? Emotional damage! 😭",
       "Complaint number 404: Justice not found.",
       "Kisi ne mujhe party ka invite nahi bheja. Main pond mein akela tha.",
+      "Karela mere cousin ka hai. Tumne usse game mein maara. FIR hogi. 🚓",
+      "Mere pond ka WiFi password kisne badla? 📶",
+      "Main 3 ghante se line mein hoon. Token number 420. 🎫",
     ],
-    tapReactions: ["Oye! Tap mat karo, main sensitive hoon 😤", "Ek aur tap = ek aur complaint 📝", "Ribbit. Matlab: bas karo.", "Main HR ko bataunga 🐸📞"],
+    tapReactions: ["Oye! Tap mat karo, main sensitive hoon 😤", "Ek aur tap = ek aur complaint 📝", "Ribbit. Matlab: bas karo.", "Main HR ko bataunga 🐸📞", "Mera lawyer bhi frog hai. Wo bhi gussa hai ⚖️", "Tap karna hai toh ₹10 lagenge. UPI chalega 📱"],
     rareLines: ["SECRET: Main asal mein prince nahi hoon. Bas ek frog hoon jise cake chahiye. 🎂", "Hidden achievement: Frog Whisperer 🏅"],
     rareChance: 8,
     bossEnabled: true,
@@ -235,7 +294,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     nextButton: "Faisla manzoor ✅",
   },
   surprisesIntro: {
-    title: "Mission 5: Suspicious dabbe 👀",
+    title: "Suspicious dabbe 👀",
     hint: "Har dabbe ko tap karke kholo. Saare kholne zaroori nahi... par khologe toh maza aayega 😏",
     nextButton: "Final reveal 🎉",
     lockedHint: "Ek dabba toh kholo kam se kam 🥺",
@@ -253,7 +312,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     preTitle: "Ruko ruko... system theek ho gaya! 🛠️",
     title: "HAPPY BIRTHDAY, YOU ABSOLUTE LEGEND! 🎉",
     message:
-      "Congratulations {name}! Tumne survive kiya:\n✓ Ek toota hua robot\n✓ Ek suspicious frog\n✓ Kai karela attacks\n✓ Ek button jise bhaagne ki bimari hai\n\nTumhare rewards:\n🎟️ Unlimited birthday excuses\n🎂 Imaginary cake\n📈 Ek saal ka extra experience\n\nHave an awesome birthday! 🥳",
+      "Congratulations {name}! Tumne survive kiya:\n✓ Ek toota hua robot\n✓ Ek suspicious frog\n✓ Kai karela attacks (aur unki pitaai 🔨)\n✓ Ek cheating Joker card 🃏\n✓ Ek tedhi cake building 🏗️\n✓ Ek button jise bhaagne ki bimari hai\n\nTumhare rewards:\n🎟️ Unlimited birthday excuses\n🎂 Imaginary cake\n📈 Ek saal ka extra experience\n\nHave an awesome birthday! 🥳",
     signoff: "— [Tumhara naam] 😎",
     candles: 5,
     candleHint: "Mombattiyon ko tap karke bujhao 🕯️",
@@ -263,6 +322,8 @@ export const DEFAULT_CONFIG: GiftConfig = {
       "Congratulations! You have won one imaginary samosa 🥟",
       "Achievement: Survived Mendak Ji 🐸",
       "Achievement: Karela Dodger Level 99 🥒",
+      "Achievement: Cake Tower Engineer 🏗️",
+      "Achievement: Memory of an elephant (ya goldfish, jo bhi) 🐘",
     ],
     jokeButton: "Ek aur bakchodi? 😂",
     jokes: [
@@ -271,19 +332,25 @@ export const DEFAULT_CONFIG: GiftConfig = {
       "Secret achievement: Tumne itna button dabaya ki button ko therapy chahiye 🛋️",
       "Age is just a number. Aur tumhara number... chalo chhodo 😂",
       "Fun fact: Karela ne tumse maafi maangi hai. 🥒🙏",
+      "Cake tower ke architect ne bola: 'Building tedhi hai par emotions seedhe hain.' 🏗️",
+      "Robot ne memory game khela. Hara. Ab bolta hai 'mujhe yaad nahi'. 🤖",
+      "Breaking news: Wheel ab bhi ghoom raha hai. Usse chakkar aa rahe hain 🎡😵",
+      "Doctor ne bola zyada cake mat khao. Humne doctor ko cake de diya. Problem solved 🎂",
     ],
     secretButton: "🤫 Secret message",
     secretMessage: "[Optional: yahan ek dosti wala secret message likho. Khaali chhodo toh button nahi dikhega.]",
     replayButton: "Shuru se dekho 🔁",
   },
   quiz: {
-    title: "Mission 2: Birthday IQ Test 🧠",
+    title: "Birthday IQ Test 🧠",
     intro: "Ek bahut hi serious exam. Galat jawab dene par koi saza nahi... sirf thodi si sharam 😌",
     questions: [
       "Birthday pe sabse zaroori cheez kya hai? | Cake 🎂 | Aur cake 🍰 | Doosre ka cake 🧁 | Sab ka cake 🎂🎂",
       "Agar karela birthday pe aaye toh kya karein? | Bhaga do 🏃 | Frog ko de do 🐸 | Ignore 🙈 | Police bulao 🚓",
       "Robot ne system kyun crash kiya? | Birthday energy ⚡ | Salary nahi mili 💸 | Bore ho gaya 😴 | Sab upar wale 🤷",
       "Ek saal aur bade hone ka matlab? | +1 experience 📈 | +1 candle 🕯️ | +1 excuse 🎟️ | +1 samosa 🥟",
+      "Mendak Ji ki favourite cheez? | Complaint karna 📝 | Cake churana 🎂 | Pond ka WiFi 📶 | Sab kuch 🐸",
+      "Birthday pe diet ka kya status hai? | Kal se 🙃 | Agle saal se 📅 | Diet kya hoti hai? 🤔 | Cake hi diet hai 🎂",
     ],
     reactions: ["Sahi jawab! Waise koi galat jawab tha hi nahi 😎", "Bilkul sahi! +10 IQ points 🧠", "Examiner impressed hai 🤓", "Ye jawab history mein likha jayega 📜", "Hmm... chalo maan lete hain ✅"],
     resultTitle: "Result: {score}/{total} — Certified Birthday Genius 🎓",
@@ -291,7 +358,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     nextButton: "Agla mission ➡️",
   },
   balloons: {
-    title: "Mission 4: Balloon Bhaukaal 🎈",
+    title: "Balloon Bhaukaal 🎈",
     hint: "Saare balloons phodo! Har balloon mein kuch na kuch hai. Kuch mein... dhamaka 💣",
     count: 9,
     messages: [
@@ -302,6 +369,8 @@ export const DEFAULT_CONFIG: GiftConfig = {
       "Pop! Andar se ek chhota sa 'Happy Birthday' nikla 🥳",
       "Pop! Samose ki khushboo aayi 🥟",
       "Pop! Ye balloon frog ne bheja tha. Usne bola sorry 🐸",
+      "Pop! Coupon: Aaj koi bhi kaam 'kal' pe daal sakte ho 📅",
+      "Pop! Robot ne andar se bola: 'Mujhe bhi le chalo' 🤖",
     ],
     bombChance: 15,
     bombLine: "💥 BOOM! Ye nakli bomb tha. Daro mat, sirf confetti hai 🎊",
@@ -309,9 +378,9 @@ export const DEFAULT_CONFIG: GiftConfig = {
     nextButton: "Aage chalo ➡️",
   },
   wheel: {
-    title: "Mission 6: Kismat ka Chakka 🎡",
+    title: "Kismat ka Chakka 🎡",
     hint: "Wheel ghumao aur dekho aaj tumhari kismat mein kya hai!",
-    prizes: ["Imaginary samosa 🥟", "Unlimited birthday excuses 🎟️", "Ek din ki chhutti 🏖️", "Frog ka autograph 🐸", "Robot ki maafi 🤖", "Double cake 🎂🎂", "Kuch nahi 😂", "VIP treatment 👑"],
+    prizes: ["Imaginary samosa 🥟", "Unlimited birthday excuses 🎟️", "Ek din ki chhutti 🏖️", "Frog ka autograph 🐸", "Robot ki maafi 🤖", "Double cake 🎂🎂", "Kuch nahi 😂", "VIP treatment 👑", "Karela-free saal 🥒🚫", "Robot ka WiFi password 📶"],
     spinButton: "Ghumao! 🎡",
     maxSpins: 3,
     outOfSpins: "Spins khatam! Kismat ne bola: 'Bas kar, aur kitna loge?' 😂",
@@ -319,7 +388,63 @@ export const DEFAULT_CONFIG: GiftConfig = {
   },
   showQuiz: true,
   showBalloons: true,
+  whack: {
+    title: "Karela Maaro 🔨🥒",
+    howTo: "Gaddhon se karela 🥒, mirchi 🌶️, alarm ⏰ aur homework 📚 nikal rahe hain — jaldi tap karke bhagao! Par cake 🎂 aur Mendak Ji 🐸 ko mat maarna, warna life jayegi. 🥟 golden samosa = bonus!",
+    startButton: "Hathoda uthao 🔨",
+    seconds: 30,
+    target: 18,
+    lives: 3,
+    upTime: 1100,
+    hitItems: "🥒🌶️⏰📚",
+    avoidItems: "🎂🐸",
+    bonusItem: "🥟",
+    hitLines: "Dhishoom! 💥|Karela gaya! 🥒|Bhaag mirchi bhaag 🌶️|Alarm band! ⏰|Homework cancel 📚|Thwack!",
+    avoidLines: "Arre! Cake ko kyun maara?! 🎂😭|Mendak Ji: 'Ye assault hai!' 🐸⚖️|Galat target, boss 🫠",
+    twistLine: "⚠️ TWIST: Mendak Ji ne gaddhon mein turbo laga diya! Speed double! 🐸⚡",
+    winTitle: "Achievement unlocked: Karela Terminator 🔨🏆",
+    loseTitle: "Karele jeet gaye... is baar 🥒😏",
+    nextButton: "Aage chalo ➡️",
+    retryButton: "Ek baar aur 🔁",
+    skipButton: "Game skip ⏭",
+  },
+  memory: {
+    title: "Jodi Milao 🃏",
+    howTo: "Patte palto aur same emoji ki jodi milao. Kam moves = zyada izzat. Dhyaan se — beech mein 🃏 Joker card hai. Usse chhua toh Mendak Ji saare patte mix kar denge 😈",
+    startButton: "Patte bichhao 🃏",
+    pairs: "🎂🥟🎈🐸🤖🎁🍫",
+    seconds: 75,
+    jokers: true,
+    jokerLine: "🃏 JOKER! Mendak Ji ne saare patte shuffle kar diye. Hehe 🐸",
+    matchLines: "Jodi ban gayi! 🤝|Shaadi pakki... matlab jodi pakki 😂|Dimaag tez hai! 🧠|Sharp memory 🔥|Waah ustaad!",
+    missLines: "Nahi yaar 🙈|Galat jodi, tension mat lo|Yaad karo, yaad karo... 🤔|Haha, ye dono dost nahi hain 😂",
+    winTitle: "Achievement: Hathi jaisi yaaddasht 🐘🏆",
+    loseTitle: "Time khatam! Yaaddasht ne bhi chhutti le li 🏖️",
+    nextButton: "Aage chalo ➡️",
+    retryButton: "Ek baar aur 🔁",
+    skipButton: "Game skip ⏭",
+  },
+  stacker: {
+    title: "Cake Tower 🏗️🎂",
+    howTo: "Cake ki layer left-right jhool rahi hai. Sahi time pe tap karo (ya Space dabao) taaki neeche wali layer ke upar gire. Jo hissa bahar latka, wo kat jayega! Building ko top tak le jao.",
+    startButton: "Construction shuru 👷",
+    target: 10,
+    lives: 3,
+    speed: 1,
+    perfectLines: "PERFECT! Engineer ho kya? 📐|Bilkul seedha! 🎯|Mistri bhi impressed 👷",
+    trimLines: "Thoda kat gaya, chalega ✂️|Tedha hai par apna hai 😌|Architect ro raha hai 😭|Chalo, design hai ye",
+    missLines: "Layer gir gayi! 🫠|Dhadaam! 💥|Ye toh floor pe aa gaya 😂",
+    twistLine: "⚠️ TWIST: Mendak Ji table pe kood gaye! Ab layers tez jhoolengi 🐸💨",
+    winTitle: "Achievement: Cake Tower Engineer 🏗️🏆",
+    loseTitle: "Building gir gayi... par cake toh cake hai 🎂",
+    nextButton: "Aage chalo ➡️",
+    retryButton: "Phir se banao 🔁",
+    skipButton: "Game skip ⏭",
+  },
   showWheel: true,
+  showWhack: true,
+  showMemory: true,
+  showStacker: true,
   layout: {},
 };
 
@@ -341,6 +466,9 @@ export function mergeConfig(raw: unknown): GiftConfig {
     quiz: { ...d.quiz, ...(r.quiz ?? {}) },
     balloons: { ...d.balloons, ...(r.balloons ?? {}) },
     wheel: { ...d.wheel, ...(r.wheel ?? {}) },
+    whack: { ...d.whack, ...(r.whack ?? {}) },
+    memory: { ...d.memory, ...(r.memory ?? {}) },
+    stacker: { ...d.stacker, ...(r.stacker ?? {}) },
     layout: r.layout && typeof r.layout === "object" ? r.layout : {},
   };
   merged.opening.robotLines = arr(merged.opening.robotLines, d.opening.robotLines);

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { checkPassword, getGift, saveGift } from "@/lib/gift.functions";
-import { DEFAULT_CONFIG, MOVABLES, layoutOf, mergeConfig, type BoxAnim, type GiftConfig, type LayoutItem, type StageId, type Surprise } from "@/lib/gift-config";
+import { DEFAULT_CONFIG, MOVABLES, STAGE_ORDER, layoutOf, mergeConfig, type BoxAnim, type GiftConfig, type LayoutItem, type StageId, type Surprise } from "@/lib/gift-config";
 import { Experience } from "@/components/gift/Experience";
 import { EditContext } from "@/components/gift/fx";
 
@@ -39,6 +39,9 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "theme.font", label: "Font", kind: "select", options: ["Bricolage Grotesque", "Baloo 2", "Fredoka", "Caveat"] },
       { path: "theme.textSize", label: "Text size (%)", kind: "number", min: 80, max: 140 },
       { path: "showQuiz", label: "Show the IQ quiz", kind: "bool" },
+      { path: "showWhack", label: "Show Karela Maaro (whack game)", kind: "bool" },
+      { path: "showMemory", label: "Show Jodi Milao (memory cards)", kind: "bool" },
+      { path: "showStacker", label: "Show Cake Tower (stacking game)", kind: "bool" },
       { path: "showChaos", label: "Show the frog stage", kind: "bool" },
       { path: "showBalloons", label: "Show the balloon pop", kind: "bool" },
       { path: "showSurprises", label: "Show the surprise boxes", kind: "bool" },
@@ -105,8 +108,50 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
     ],
   },
   {
+    id: "whack", title: "Karela Maaro", stage: "whack",
+    fields: [
+      ...gameText("whack"),
+      { path: "whack.seconds", label: "Time limit (seconds)", kind: "number", min: 5, max: 300 },
+      { path: "whack.target", label: "Points needed to win", kind: "number", min: 1, max: 300 },
+      { path: "whack.lives", label: "Lives", kind: "number", min: 1, max: 10 },
+      { path: "whack.upTime", label: "How long each target stays up (ms, lower = harder)", kind: "number", min: 450, max: 4000 },
+      { path: "whack.hitItems", label: "Emojis to hit" },
+      { path: "whack.avoidItems", label: "Emojis NOT to hit (leave empty for none)" },
+      { path: "whack.bonusItem", label: "Bonus emoji (+5 points)" },
+      { path: "whack.hitLines", label: "Hit reactions (separate with | )" },
+      { path: "whack.avoidLines", label: "Wrong-hit reactions (separate with | )" },
+      { path: "whack.twistLine", label: "Halfway twist message (it speeds up)" },
+    ],
+  },
+  {
+    id: "memory", title: "Jodi Milao", stage: "memory",
+    fields: [
+      ...gameText("memory"),
+      { path: "memory.pairs", label: "Card emojis (one per pair, max 8)" },
+      { path: "memory.seconds", label: "Time limit (seconds)", kind: "number", min: 10, max: 300 },
+      { path: "memory.jokers", label: "Add 2 sneaky Joker cards that shuffle everything", kind: "bool" },
+      { path: "memory.jokerLine", label: "Joker message" },
+      { path: "memory.matchLines", label: "Match reactions (separate with | )" },
+      { path: "memory.missLines", label: "Wrong pair reactions (separate with | )" },
+    ],
+  },
+  {
+    id: "stacker", title: "Cake Tower", stage: "stacker",
+    fields: [
+      ...gameText("stacker"),
+      { path: "stacker.target", label: "Layers needed to win", kind: "number", min: 3, max: 30 },
+      { path: "stacker.lives", label: "Lives", kind: "number", min: 1, max: 10 },
+      { path: "stacker.speed", label: "Swing speed (1 = normal)", kind: "number", min: 0.2, max: 4 },
+      { path: "stacker.perfectLines", label: "Perfect drop reactions (separate with | )" },
+      { path: "stacker.trimLines", label: "Trimmed drop reactions (separate with | )" },
+      { path: "stacker.missLines", label: "Missed drop reactions (separate with | )" },
+      { path: "stacker.twistLine", label: "Halfway twist message (it speeds up)" },
+    ],
+  },
+  {
     id: "chaos", title: "Frog", stage: "chaos",
     fields: [
+      { path: "chaos.title", label: "Title" },
       { path: "chaos.character", label: "Character emoji" },
       { path: "chaos.intro", label: "Intro line", kind: "long" },
       { path: "chaos.complaints", label: "Complaints (one per line)", kind: "list" },
@@ -193,6 +238,19 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
     fields: [{ path: "soundDefaultOn", label: "Sound effects on by default (she can always mute; nothing plays until she taps)", kind: "bool" }],
   },
 ];
+
+function gameText(k: "whack" | "memory" | "stacker"): Field[] {
+  return [
+    { path: `${k}.title`, label: "Title" },
+    { path: `${k}.howTo`, label: "Instructions", kind: "long" },
+    { path: `${k}.startButton`, label: "Start button" },
+    { path: `${k}.winTitle`, label: "Win message" },
+    { path: `${k}.loseTitle`, label: "Lose message" },
+    { path: `${k}.nextButton`, label: "Continue button" },
+    { path: `${k}.retryButton`, label: "Retry button" },
+    { path: `${k}.skipButton`, label: "Skip game button" },
+  ];
+}
 
 function getPath(o: unknown, p: string): unknown {
   return p.split(".").reduce<unknown>((a, k) => (a as Record<string, unknown>)?.[k], o);
@@ -343,12 +401,12 @@ function Editor() {
             <button className={`rounded-full border px-3 py-1 font-semibold ${mode === "play" ? "bg-primary text-primary-foreground" : "bg-background"}`} onClick={() => setMode("play")}>🎮 Play</button>
             <button className={`rounded-full border px-3 py-1 font-semibold ${mode === "arrange" ? "bg-primary text-primary-foreground" : "bg-background"}`} onClick={() => { setMode("arrange"); setSection("layout"); }}>✋ Arrange</button>
             <select className="rounded-md border bg-background px-2 py-1" value={previewStage} onChange={(e) => setPreviewStage(e.target.value as Stage)}>
-              {(["opening", "game", "quiz", "chaos", "balloons", "surprises", "wheel", "finale"] as Stage[]).map((s) => <option key={s}>{s}</option>)}
+              {STAGE_ORDER.map((s) => <option key={s}>{s}</option>)}
             </select>
           </div>
           <div
             className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.5rem] border-[10px] border-foreground bg-background"
-            style={{ transform: "translateZ(0)" }}
+            style={{ transform: "translateZ(0)", ["--screen-h" as string]: "700px" }}
             onClickCapture={(e) => { if (mode === "arrange") { e.preventDefault(); e.stopPropagation(); } }}
           >
             {mode === "arrange" ? (
