@@ -235,3 +235,18 @@
   .anim-stage, .anim-squish, .anim-pop, .box-spin, .box-flip, .box-pop, .box-shake { animation: none; }
   .anim-confetti { display: none; }
 }
+
+/* mini-games: whack peek, memory flip cards, stacker falling pieces */
+@keyframes peek { from { transform: translateY(110%) } to { transform: translateY(0) } }
+@keyframes piece-fall { to { transform: translateY(260px) rotate(25deg); opacity: 0 } }
+.anim-peek { animation: peek 0.18s ease-out both; }
+.anim-piece-fall { animation: piece-fall 0.9s ease-in forwards; }
+.card-3d { perspective: 600px; }
+.card-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.35s; transform-style: preserve-3d; }
+.card-inner.is-flipped { transform: rotateY(180deg); }
+.card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 0.9rem; }
+.card-back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .anim-peek, .anim-piece-fall { animation: none; }
+  .card-inner { transition: none; }
+}
