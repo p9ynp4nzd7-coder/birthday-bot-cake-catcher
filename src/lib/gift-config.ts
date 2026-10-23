@@ -103,13 +103,61 @@ export type GiftConfig = {
   quiz: { title: string; intro: string; questions: string[]; reactions: string[]; resultTitle: string; resultBody: string; nextButton: string };
   balloons: { title: string; hint: string; count: number; messages: string[]; bombChance: number; bombLine: string; doneLine: string; nextButton: string };
   wheel: { title: string; hint: string; prizes: string[]; spinButton: string; maxSpins: number; outOfSpins: string; nextButton: string };
+  whack: MiniGameText & {
+    seconds: number;
+    target: number;
+    lives: number;
+    upTime: number; // ms a target stays up
+    hitItems: string; // tap these
+    avoidItems: string; // never tap these
+    bonusItem: string;
+    hitLines: string;
+    avoidLines: string;
+    twistLine: string;
+  };
+  memory: MiniGameText & {
+    pairs: string; // emojis, one per pair
+    seconds: number;
+    jokers: boolean;
+    jokerLine: string;
+    matchLines: string;
+    missLines: string;
+  };
+  stacker: MiniGameText & {
+    target: number;
+    lives: number;
+    speed: number;
+    perfectLines: string;
+    trimLines: string;
+    missLines: string;
+    twistLine: string;
+  };
   showQuiz: boolean;
   showBalloons: boolean;
   showWheel: boolean;
+  showWhack: boolean;
+  showMemory: boolean;
+  showStacker: boolean;
   layout: Record<string, Partial<LayoutItem>>;
 };
 
-export type StageId = "opening" | "game" | "quiz" | "chaos" | "balloons" | "surprises" | "wheel" | "finale";
+export type MiniGameText = { title: string; howTo: string; startButton: string; winTitle: string; loseTitle: string; nextButton: string; retryButton: string; skipButton: string };
+
+export type StageId = "opening" | "game" | "quiz" | "whack" | "chaos" | "memory" | "balloons" | "surprises" | "stacker" | "wheel" | "finale";
+
+/** Fixed play order. Optional stages are hidden via their show* flag. */
+export const STAGE_ORDER: StageId[] = ["opening", "game", "quiz", "whack", "chaos", "memory", "balloons", "surprises", "stacker", "wheel", "finale"];
+const SHOW_FLAG: Partial<Record<StageId, keyof GiftConfig>> = {
+  quiz: "showQuiz",
+  whack: "showWhack",
+  chaos: "showChaos",
+  memory: "showMemory",
+  balloons: "showBalloons",
+  surprises: "showSurprises",
+  stacker: "showStacker",
+  wheel: "showWheel",
+};
+export const visibleStages = (c: GiftConfig) => STAGE_ORDER.filter((s) => !SHOW_FLAG[s] || c[SHOW_FLAG[s]!] !== false);
 
 export const MOVABLES: { id: string; label: string; stage: StageId }[] = [
   { id: "opening.robot", label: "Robot", stage: "opening" },
@@ -118,6 +166,9 @@ export const MOVABLES: { id: string; label: string; stage: StageId }[] = [
   { id: "opening.heading", label: "Opening heading", stage: "opening" },
   { id: "game.title", label: "Game title", stage: "game" },
   { id: "quiz.title", label: "Quiz heading", stage: "quiz" },
+  { id: "whack.title", label: "Karela Maaro heading", stage: "whack" },
+  { id: "memory.title", label: "Jodi Milao heading", stage: "memory" },
+  { id: "stacker.title", label: "Cake Tower heading", stage: "stacker" },
   { id: "balloons.title", label: "Balloon heading", stage: "balloons" },
   { id: "balloons.field", label: "Balloon area", stage: "balloons" },
   { id: "wheel.title", label: "Wheel heading", stage: "wheel" },
