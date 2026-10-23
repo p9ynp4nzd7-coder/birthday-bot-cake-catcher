@@ -234,7 +234,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     loadingMs: 2200,
     typingSpeed: 28,
     title: "Mission detected: {name} ka birthday 🚨",
-    body: "Aaj ke din ke liye kuch bahut zaroori tasks hain: cake bachana, ek frog ko sambhalna, aur kuch suspicious dabbe kholna. Ready?",
+    body: "Aaj ke din ke liye kuch bahut zaroori tasks hain: cake bachana, karele peetna, ek frog ko sambhalna, cake ki building banana aur kuch suspicious dabbe kholna. Ready?",
     button: "Haan, mission shuru karo 🚀",
   },
   game: {
