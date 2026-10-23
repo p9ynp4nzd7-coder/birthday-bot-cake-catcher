@@ -61,7 +61,7 @@ function Intro({ g, c, emoji, facts, onStart, onSkip }: { g: MiniGameText; c: Gi
   );
 }
 
-function Hud({ cells, progress, hot }: { cells: string[]; progress: number; hot?: number }) {
+function Hud({ cells, progress, hot }: { cells: string[]; progress: number; hot?: number | undefined }) {
   return (
     <>
       <div className="mt-3 grid grid-cols-4 gap-2 text-center text-sm font-bold">

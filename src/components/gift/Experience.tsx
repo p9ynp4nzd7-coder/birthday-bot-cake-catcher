@@ -41,9 +41,9 @@ export function Confetti({ count = 40, items = "🎉🎊✨🎈⭐🥳" }: { cou
 
 export function Experience({ c, startAt = "opening", editing = false }: { c: GiftConfig; startAt?: Stage; editing?: boolean }) {
   const order: Stage[] = visibleStages(c);
-  const levels = order.filter((s) => s !== "opening" && s !== "finale");
-  const level = levels.indexOf(stage);
   const [stage, setStage] = useState<Stage>(startAt);
+  const levels = order.filter((s) => s !== "opening" && s !== "finale");
+  const level = (levels as Stage[]).indexOf(stage);
   const [run, setRun] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const next = () => {
