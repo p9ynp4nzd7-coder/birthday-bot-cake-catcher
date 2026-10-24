@@ -9,4 +9,5 @@
 - [x] Add 2-3 more stages (quiz, balloon pop, wheel of fortune)
 - [x] Editor: new sections, Layout & Motion drag mode, Audio & Effects, validation, unsaved warning, duplicate box
 - [x] Test full flow in browser
+- [x] 3 more real mini-games (Karela Maaro, Jodi Milao, Cake Tower) + more jokes/lines, auto Level badge
 - [ ] Creator fills in real name, nickname, sign-off and personal note (waiting on creator)
