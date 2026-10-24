@@ -3,7 +3,7 @@ import { fill, pick, STAGE_ORDER, visibleStages, type GiftConfig, type StageId, 
 import { Balloons, Quiz, Wheel } from "./Extras";
 import { CatchGame } from "./CatchGame";
 import { Memory, Stacker, Whack } from "./MiniGames";
-import { Movable, SoundToggle, sfx, useTyped } from "./fx";
+import { Glyph, Movable, SoundToggle, sfx, useTyped } from "./fx";
 
 export type Stage = StageId;
 

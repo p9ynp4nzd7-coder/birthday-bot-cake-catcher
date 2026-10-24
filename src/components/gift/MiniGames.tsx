@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { fill, pick, type GiftConfig, type MiniGameText } from "@/lib/gift-config";
-import { Movable, sfx } from "./fx";
+import { Glyph, Movable, sfx } from "./fx";
 
 const splitEmoji = (s: string) => Array.from(new Intl.Segmenter().segment(s ?? "")).map((x) => x.segment).filter((x) => x.trim());
 const lines = (s: string) => String(s ?? "").split("|").map((x) => x.trim()).filter(Boolean);
