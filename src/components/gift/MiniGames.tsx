@@ -256,7 +256,7 @@ export function Whack({ c, onDone }: { c: GiftConfig; onDone: () => void }) {
             <Pops pops={pops} />
             <Overlays paused={paused && phase === "play"} ended={phase === "end"} won={won} g={w} c={c} stats={`Score: ${st.score} · Best combo: ${st.best}`} onResume={() => setPaused(false)} onNext={onDone} onRetry={start} />
           </div>
-          {phase === "play" && <p className="mt-2 text-center text-sm font-semibold">👆 Bure wale ko maaro · 🎂🐸 ko chhodo</p>}
+          {phase === "play" && <p className="mt-2 text-center text-sm font-semibold">👆 Bure wale ko maaro · 🎂🐱 ko chhodo</p>}
         </>
       )}
     </Shell>

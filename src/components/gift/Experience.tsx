@@ -239,8 +239,8 @@ function Chaos({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
       setAchv("🏅 Rare dialogue mila!");
       return;
     }
-    if (n === 10) setAchv("🏅 Hidden achievement: Frog ko 10 baar chheda");
-    setBubble(fill(pick(ch.tapReactions, bubble) ?? "Ribbit", c));
+    if (n === 10) setAchv("🏅 Hidden achievement: Billi ko 10 baar chheda");
+    setBubble(fill(pick(ch.tapReactions, bubble) ?? "Meow", c));
     setFace(n > 6 ? "🤬" : n > 3 ? "😠" : "😳");
   };
 
@@ -251,7 +251,7 @@ function Chaos({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
       {phase !== "boss" && (
         <>
           <Movable id="chaos.frog" c={c}>
-            <button aria-label="Frog ko tap karo" key={taps} className={`relative select-none text-8xl ${taps ? "anim-squish" : "anim-wobble"}`} onClick={tapFrog}>
+            <button aria-label="Billi ko tap karo" key={taps} className={`relative select-none text-8xl ${taps ? "anim-squish" : "anim-wobble"}`} onClick={tapFrog}>
               {ch.character}
               <span className="absolute -right-4 -top-2 text-4xl">{face}</span>
             </button>
@@ -313,7 +313,7 @@ function FrogBoss({ c, onDone }: { c: GiftConfig; onDone: (msg: string) => void 
       </div>
       <p className="font-black">{started ? `⏱ ${left}s · Gussa: ${hp}` : `${goal} taps, ${ch.bossSeconds} second`}</p>
       <button
-        aria-label="Boss frog ko tap karo"
+        aria-label="Boss billi ko tap karo"
         className="anim-wobble select-none text-[7rem] active:scale-90"
         onClick={() => {
           if (!started) setStarted(true);
