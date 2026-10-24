@@ -3,7 +3,7 @@ import { fill, pick, STAGE_ORDER, visibleStages, type GiftConfig, type StageId, 
 import { Balloons, Quiz, Wheel } from "./Extras";
 import { CatchGame } from "./CatchGame";
 import { Memory, Stacker, Whack } from "./MiniGames";
-import { Movable, SoundToggle, sfx, useTyped } from "./fx";
+import { Glyph, Movable, SoundToggle, sfx, useTyped } from "./fx";
 
 export type Stage = StageId;
 
@@ -252,7 +252,7 @@ function Chaos({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
         <>
           <Movable id="chaos.frog" c={c}>
             <button aria-label="Billi ko tap karo" key={taps} className={`relative select-none text-8xl ${taps ? "anim-squish" : "anim-wobble"}`} onClick={tapFrog}>
-              {ch.character}
+              <Glyph e={ch.character} className="h-[1.6em]" />
               <span className="absolute -right-4 -top-2 text-4xl">{face}</span>
             </button>
           </Movable>
@@ -323,7 +323,7 @@ function FrogBoss({ c, onDone }: { c: GiftConfig; onDone: (msg: string) => void 
           if (n <= 0) finish(fill(ch.bossWin, c));
         }}
       >
-        {c.chaos.character}
+        <Glyph e={c.chaos.character} className="h-[1.3em]" />
         <span className="text-5xl">{hp > goal / 2 ? "🤬" : hp > 0 ? "😠" : "😌"}</span>
       </button>
       <button className="text-sm font-bold underline" onClick={() => finish("Boss fight skip? Theek hai, darpok 😏")}>Boss skip karo ⏭</button>

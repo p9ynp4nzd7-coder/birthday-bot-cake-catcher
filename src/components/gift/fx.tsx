@@ -1,3 +1,4 @@
+import catImg from "@/assets/cat.png";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { layoutOf, type GiftConfig, type LayoutItem } from "@/lib/gift-config";
 
@@ -129,4 +130,10 @@ export function Movable({ id, c, children, className = "" }: { id: string; c: Gi
       {drag && Math.abs(drag.x) < 0.5 && <span className="pointer-events-none absolute -bottom-[200vh] -top-[200vh] left-1/2 w-px bg-pop" />}
     </div>
   );
+}
+
+/** Renders the cat emoji as the creator's real cat photo; any other emoji stays text. */
+export function Glyph({ e, className = "" }: { e: string; className?: string }) {
+  if (e === "🐱") return <img src={catImg} alt="Billi" draggable={false} className={`inline-block h-[1.15em] w-auto select-none align-middle drop-shadow-md ${className}`} />;
+  return <>{e}</>;
 }

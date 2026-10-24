@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { fill, pick, type GiftConfig, type MiniGameText } from "@/lib/gift-config";
-import { Movable, sfx } from "./fx";
+import { Glyph, Movable, sfx } from "./fx";
 
 const splitEmoji = (s: string) => Array.from(new Intl.Segmenter().segment(s ?? "")).map((x) => x.segment).filter((x) => x.trim());
 const lines = (s: string) => String(s ?? "").split("|").map((x) => x.trim()).filter(Boolean);
@@ -246,7 +246,7 @@ export function Whack({ c, onDone }: { c: GiftConfig; onDone: () => void }) {
                   <span className="absolute inset-x-1 bottom-1 h-1/3 rounded-[50%] border-[3px] border-ink bg-ink/80" />
                   {h && (
                     <span key={h.id} className={`anim-peek absolute inset-x-0 bottom-3 text-center text-5xl ${h.bonked ? "anim-squish opacity-60" : ""} ${h.kind === "bonus" ? "drop-shadow-[0_0_8px_var(--sun)]" : ""}`}>
-                      {h.emoji}
+                      <Glyph e={h.emoji} />
                     </span>
                   )}
                   {h?.bonked && <span className="anim-pop absolute inset-0 grid place-items-center text-4xl">💥</span>}
@@ -256,7 +256,7 @@ export function Whack({ c, onDone }: { c: GiftConfig; onDone: () => void }) {
             <Pops pops={pops} />
             <Overlays paused={paused && phase === "play"} ended={phase === "end"} won={won} g={w} c={c} stats={`Score: ${st.score} · Best combo: ${st.best}`} onResume={() => setPaused(false)} onNext={onDone} onRetry={start} />
           </div>
-          {phase === "play" && <p className="mt-2 text-center text-sm font-semibold">👆 Bure wale ko maaro · 🎂🐱 ko chhodo</p>}
+          {phase === "play" && <p className="mt-2 text-center text-sm font-semibold">👆 Bure wale ko maaro · 🎂 aur billi ko chhodo</p>}
         </>
       )}
     </Shell>
@@ -394,7 +394,7 @@ export function Memory({ c, onDone }: { c: GiftConfig; onDone: () => void }) {
                 <button key={k.id} aria-label={k.open || k.done ? `Card ${k.face}` : "Band patta"} className="card-3d aspect-[3/4] touch-manipulation" onClick={() => flip(k.id)}>
                   <span className={`card-inner ${k.open || k.done ? "is-flipped" : ""}`}>
                     <span className="card-face sticker grid place-items-center bg-pop text-3xl text-paper">❓</span>
-                    <span className={`card-face card-back sticker grid place-items-center text-4xl ${k.joker ? "bg-destructive" : k.done ? "bg-sun" : "bg-paper"}`}>{k.face}</span>
+                    <span className={`card-face card-back sticker grid place-items-center text-4xl ${k.joker ? "bg-destructive" : k.done ? "bg-sun" : "bg-paper"}`}><Glyph e={k.face} /></span>
                   </span>
                 </button>
               ))}
