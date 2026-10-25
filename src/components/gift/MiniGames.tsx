@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { fill, pick, type GiftConfig, type MiniGameText } from "@/lib/gift-config";
-import { Glyph, Movable, sfx } from "./fx";
+import { Glyph, Movable, isPhoto, sfx } from "./fx";
 
 const splitEmoji = (s: string) => Array.from(new Intl.Segmenter().segment(s ?? "")).map((x) => x.segment).filter((x) => x.trim());
 const lines = (s: string) => String(s ?? "").split("|").map((x) => x.trim()).filter(Boolean);
@@ -270,7 +270,8 @@ type Card = { id: number; face: string; joker?: boolean; open: boolean; done: bo
 
 export function Memory({ c, onDone }: { c: GiftConfig; onDone: () => void }) {
   const m = c.memory;
-  const faces = splitEmoji(m.pairs).slice(0, 8);
+  const pics = (m.photos ?? []).filter(isPhoto);
+  const faces = (pics.length >= 2 ? pics : splitEmoji(m.pairs)).slice(0, 8);
   const total = Math.max(10, m.seconds) * 1000;
   const build = (): Card[] => {
     const list: Omit<Card, "id">[] = (faces.length ? faces : ["🎂", "🎈"]).flatMap((f) => [

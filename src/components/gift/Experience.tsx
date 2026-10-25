@@ -3,7 +3,8 @@ import { fill, pick, STAGE_ORDER, visibleStages, type GiftConfig, type StageId, 
 import { Balloons, Quiz, Wheel } from "./Extras";
 import { CatchGame } from "./CatchGame";
 import { Memory, Stacker, Whack } from "./MiniGames";
-import { Glyph, Movable, SoundToggle, sfx, useTyped } from "./fx";
+import { CakeDecor, Jigsaw, KnowMe, Meter, Scramble, Scratch, Songs, Treasure, TruthDare, Vault, WordSearch } from "./NewGames";
+import { BIRTHDAY_SONG, Glyph, Movable, SoundToggle, playNotes, sfx, stopNotes, useTyped } from "./fx";
 
 export type Stage = StageId;
 
@@ -46,7 +47,9 @@ export function Experience({ c, startAt = "opening", editing = false }: { c: Gif
   const level = (levels as Stage[]).indexOf(stage);
   const [run, setRun] = useState(0);
   const root = useRef<HTMLDivElement>(null);
+  const [cleared, setCleared] = useState(0);
   const next = () => {
+    if (stage !== "opening") setCleared((n) => n + 1);
     const i = order.indexOf(stage);
     // if current stage was hidden (e.g. editor preview), jump to the next visible one in full order
     const full = STAGE_ORDER;
@@ -57,6 +60,7 @@ export function Experience({ c, startAt = "opening", editing = false }: { c: Gif
   };
   const replay = () => {
     setStage("opening");
+    setCleared(0);
     setRun((r) => r + 1);
     window.scrollTo(0, 0);
   };
@@ -80,6 +84,17 @@ export function Experience({ c, startAt = "opening", editing = false }: { c: Gif
         {stage === "balloons" && <Balloons c={c} onNext={next} />}
         {stage === "wheel" && <Wheel c={c} onNext={next} />}
         {stage === "surprises" && <Surprises c={c} onNext={next} />}
+        {stage === "knowMe" && <KnowMe c={c} onNext={next} />}
+        {stage === "songs" && <Songs c={c} onNext={next} />}
+        {stage === "jigsaw" && <Jigsaw c={c} onNext={next} />}
+        {stage === "wordSearch" && <WordSearch c={c} onNext={next} />}
+        {stage === "scramble" && <Scramble c={c} onNext={next} />}
+        {stage === "cakeDecor" && <CakeDecor c={c} onNext={next} />}
+        {stage === "scratch" && <Scratch c={c} onNext={next} />}
+        {stage === "treasure" && <Treasure c={c} onNext={next} />}
+        {stage === "truthDare" && <TruthDare c={c} onNext={next} />}
+        {stage === "meter" && <Meter c={c} onNext={next} />}
+        {stage === "vault" && <Vault c={c} cleared={editing ? 99 : cleared} onNext={next} />}
         {stage === "finale" && <Finale c={c} onReplay={replay} />}
       </div>
     </div>
@@ -152,6 +167,7 @@ function Opening({ c, onNext, onSkip }: { c: GiftConfig; onNext: () => void; onS
     <div className="safe-screen relative flex flex-col items-center justify-center gap-5 bg-paper bg-dots pt-16 text-center">
       <span className="anim-float pointer-events-none absolute left-4 top-16 text-3xl">🎈</span>
       <span className="anim-wobble pointer-events-none absolute bottom-10 right-6 text-3xl">⭐</span>
+      <Countdown c={c} />
       {phase !== "ready" && (
         <button className="absolute left-3 top-3 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-bold" onClick={onSkip}>{fill(o.skipButton, c)}</button>
       )}
@@ -523,9 +539,48 @@ function Finale({ c, onReplay }: { c: GiftConfig; onReplay: () => void }) {
             secret ? <div className="sticker anim-pop bg-sun p-4 font-semibold text-ink">{fill(f.secretMessage, c)}</div>
               : <button className="btn-goofy w-full bg-paper text-lg text-ink" onClick={() => setSecret(true)}>{fill(f.secretButton, c)}</button>
           )}
-          <button className="btn-goofy w-full bg-sun text-lg text-ink" onClick={onReplay}>{fill(f.replayButton, c)}</button>
+          <button className="btn-goofy w-full bg-paper text-lg text-ink" onClick={() => { playNotes(BIRTHDAY_SONG, 420); setBurst((b) => b + 1); }}>{fill(f.songButton, c)}</button>
+          <button className="btn-goofy w-full bg-sun text-lg text-ink" onClick={() => { stopNotes(); onReplay(); }}>{fill(f.replayButton, c)}</button>
         </div>
       </Movable>
     </div>
+  );
+}
+
+/* ---------------- Countdown (first page) ---------------- */
+function Countdown({ c }: { c: GiftConfig }) {
+  const date = c.opening.countdownDate;
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setLeft(null);
+    const target = new Date(`${date}T00:00:00`).getTime();
+    const tick = () => setLeft(target - Date.now());
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, [date]);
+  if (left === null) return null;
+  const s = Math.max(0, Math.floor(left / 1000));
+  const parts = [[Math.floor(s / 86400), "din"], [Math.floor((s % 86400) / 3600), "ghante"], [Math.floor((s % 3600) / 60), "min"], [s % 60, "sec"]] as const;
+  return (
+    <Movable id="opening.countdown" c={c} className="w-full">
+      <div className="sticker w-full bg-accent-fun p-3 text-paper">
+        {left > 0 ? (
+          <>
+            <p className="text-sm font-black">{fill(c.opening.countdownText, c)}</p>
+            <div className="mt-1 flex justify-center gap-2">
+              {parts.map(([n, l]) => (
+                <span key={l} className="min-w-[3.5rem] rounded-xl border-2 border-ink bg-paper px-2 py-1 text-ink">
+                  <span className="block font-display text-2xl font-black leading-none">{n}</span>
+                  <span className="text-xs font-bold">{l}</span>
+                </span>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="anim-pop font-black">{fill(c.opening.countdownDone, c)}</p>
+        )}
+      </div>
+    </Movable>
   );
 }
