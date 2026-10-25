@@ -650,7 +650,7 @@ export function mergeConfig(raw: unknown): GiftConfig {
       out[k] = sec;
     }
   }
-  out.layout = isObj(r.layout) ? r.layout : {};
+  out["layout"] = isObj(r["layout"]) ? r["layout"] : {};
   const merged = out as unknown as GiftConfig;
   if (!["easy", "normal", "hard", "custom"].includes(merged.game.difficulty)) merged.game.difficulty = "normal";
   return merged;
