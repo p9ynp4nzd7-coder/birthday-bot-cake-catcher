@@ -57,3 +57,24 @@ export const checkPassword = createServerFn({ method: "POST" })
     if (!row?.key_hash) return { ok: true };
     return { ok: row.key_hash === (await hash(input.password)) };
   });
+
+/** Creator-only photo upload. Stored privately; served through /photo/<id>. */
+export const uploadPhoto = createServerFn({ method: "POST" })
+  .inputValidator((input: { password: string; dataUrl: string }) => {
+    if (!input || typeof input.password !== "string" || input.password.length < 4) throw new Error("Set your creator password first (min 4 characters).");
+    if (typeof input.dataUrl !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(input.dataUrl)) throw new Error("Only JPG, PNG or WebP photos.");
+    if (input.dataUrl.length > 4_000_000) throw new Error("Photo too large.");
+    return input;
+  })
+  .handler(async ({ data: input }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await supabaseAdmin.from("gifts").select("key_hash").eq("id", GIFT_ID).maybeSingle();
+    if (row?.key_hash && row.key_hash !== (await hash(input.password))) throw new Error("Wrong creator password.");
+    const [, type = "jpeg", b64 = ""] = /^data:image\/(\w+);base64,(.*)$/.exec(input.dataUrl) ?? [];
+    const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+    const ext = type === "png" ? "png" : type === "webp" ? "webp" : "jpg";
+    const name = `${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabaseAdmin.storage.from("gift-photos").upload(name, bytes, { contentType: `image/${type}` });
+    if (error) throw new Error("Upload failed. Try again.");
+    return { url: `/photo/${name}` };
+  });
