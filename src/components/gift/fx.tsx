@@ -1,6 +1,7 @@
 import catImg from "@/assets/cat.png";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { layoutOf, type GiftConfig, type LayoutItem } from "@/lib/gift-config";
+import { parseNotes } from "@/lib/game-rules";
 
 /* ---------- Sound (opt-in, never autoplay) ---------- */
 let ctx: AudioContext | null = null;
@@ -132,8 +133,50 @@ export function Movable({ id, c, children, className = "" }: { id: string; c: Gi
   );
 }
 
-/** Renders the cat emoji as the creator's real cat photo; any other emoji stays text. */
+export const CAT_IMG = catImg;
+export const isPhoto = (s: string) => /^(https?:\/\/|\/|data:image)/.test(String(s ?? ""));
+
+/** Renders the cat emoji as the creator's real cat photo, photo links as images; any other emoji stays text. */
 export function Glyph({ e, className = "" }: { e: string; className?: string }) {
   if (e === "🐱") return <img src={catImg} alt="Billi" draggable={false} className={`inline-block h-[1.15em] w-auto select-none align-middle drop-shadow-md ${className}`} />;
+  if (isPhoto(e)) return <img src={e} alt="" draggable={false} className={`h-full w-full select-none rounded-lg object-cover ${className}`} />;
   return <>{e}</>;
 }
+
+/** Plays a simple melody. Only ever called from a tap, so it ignores the mute (the tap is the opt-in). */
+let tuneStop: (() => void) | null = null;
+export function playNotes(notes: string, beatMs = 320): number {
+  if (typeof window === "undefined") return 0;
+  tuneStop?.();
+  try {
+    ctx ??= new AudioContext();
+    void ctx.resume();
+    const ac = ctx;
+    let t = ac.currentTime + 0.05;
+    const oscs: OscillatorNode[] = [];
+    for (const [f, beats] of parseNotes(notes)) {
+      const dur = (beats * beatMs) / 1000;
+      if (f > 0) {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
+        o.connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + dur);
+        oscs.push(o);
+      }
+      t += dur;
+    }
+    tuneStop = () => oscs.forEach((o) => { try { o.stop(); } catch { /* already stopped */ } });
+    return (t - ac.currentTime) * 1000;
+  } catch {
+    return 0;
+  }
+}
+export const stopNotes = () => tuneStop?.();
+export const BIRTHDAY_SONG =
+  "G4:0.75 G4:0.25 A4 G4 C5 B4:2 G4:0.75 G4:0.25 A4 G4 D5 C5:2 G4:0.75 G4:0.25 G5 E5 C5 B4 A4:2 F5:0.75 F5:0.25 E5 C5 D5 C5:2";
