@@ -11,3 +11,4 @@
 - [x] Test full flow in browser
 - [x] 3 more real mini-games (Karela Maaro, Jodi Milao, Cake Tower) + more jokes/lines, auto Level badge
 - [ ] Creator fills in real name, nickname, sign-off and personal note (waiting on creator)
+- [ ] Big games pack: know-me quiz (+memory questions), guess the tune, photo jigsaw, photo card match, word search, scrambled words, cake decorating, scratch card, treasure hunt, truth/dare cards, dosti meter (non-romantic), unlock-memories vault, countdown on first page, birthday song on finale, photo uploads in editor
