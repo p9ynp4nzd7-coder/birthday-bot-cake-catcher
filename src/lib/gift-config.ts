@@ -31,6 +31,9 @@ export type GiftConfig = {
     ignoreButton: string;
     skipButton: string;
     loadingText: string;
+    countdownDate: string; // YYYY-MM-DD, empty = no countdown
+    countdownText: string;
+    countdownDone: string;
     loadingMs: number;
     typingSpeed: number;
     title: string;
@@ -100,6 +103,7 @@ export type GiftConfig = {
     secretButton: string;
     secretMessage: string;
     replayButton: string;
+    songButton: string;
   };
   quiz: { title: string; intro: string; questions: string[]; reactions: string[]; resultTitle: string; resultBody: string; nextButton: string };
   balloons: { title: string; hint: string; count: number; messages: string[]; bombChance: number; bombLine: string; doneLine: string; nextButton: string };
@@ -118,6 +122,7 @@ export type GiftConfig = {
   };
   memory: MiniGameText & {
     pairs: string; // emojis, one per pair
+    photos: string[]; // photo links; when set, cards use photos instead of emojis
     seconds: number;
     jokers: boolean;
     jokerLine: string;
@@ -139,15 +144,42 @@ export type GiftConfig = {
   showWhack: boolean;
   showMemory: boolean;
   showStacker: boolean;
+  knowMe: { title: string; intro: string; questions: string[]; rightLines: string[]; wrongLines: string[]; resultTitle: string; resultBody: string; nextButton: string };
+  songs: { title: string; hint: string; tunes: string[]; playButton: string; rightLine: string; wrongLine: string; resultTitle: string; nextButton: string };
+  jigsaw: { title: string; hint: string; photo: string; size: number; doneMessage: string; nextButton: string };
+  wordSearch: { title: string; hint: string; words: string; size: number; foundLine: string; doneLine: string; nextButton: string };
+  scramble: { title: string; hint: string; words: string[]; rightLines: string[]; wrongLine: string; doneLine: string; nextButton: string };
+  cakeDecor: { title: string; hint: string; toppings: string; doneButton: string; ratings: string[]; nextButton: string };
+  scratch: { title: string; hint: string; message: string; reward: string; nextButton: string };
+  treasure: { title: string; intro: string; clues: string[]; checkButton: string; wrongLine: string; finalTitle: string; finalMessage: string; nextButton: string };
+  truthDare: { title: string; hint: string; truths: string[]; dares: string[]; nextButton: string };
+  meter: { title: string; intro: string; nameA: string; nameB: string; button: string; steps: string[]; result: string; nextButton: string };
+  vault: { title: string; hint: string; photos: string[]; captions: string[]; lockedLine: string; nextButton: string };
+  showKnowMe: boolean;
+  showSongs: boolean;
+  showJigsaw: boolean;
+  showWordSearch: boolean;
+  showScramble: boolean;
+  showCake: boolean;
+  showScratch: boolean;
+  showTreasure: boolean;
+  showTruthDare: boolean;
+  showMeter: boolean;
+  showVault: boolean;
   layout: Record<string, Partial<LayoutItem>>;
 };
 
 export type MiniGameText = { title: string; howTo: string; startButton: string; winTitle: string; loseTitle: string; nextButton: string; retryButton: string; skipButton: string };
 
-export type StageId = "opening" | "game" | "quiz" | "whack" | "chaos" | "memory" | "balloons" | "surprises" | "stacker" | "wheel" | "finale";
+export type StageId =
+  | "opening" | "knowMe" | "game" | "quiz" | "scramble" | "whack" | "chaos" | "jigsaw" | "memory" | "songs" | "balloons"
+  | "wordSearch" | "cakeDecor" | "surprises" | "stacker" | "truthDare" | "meter" | "treasure" | "wheel" | "scratch" | "vault" | "finale";
 
 /** Fixed play order. Optional stages are hidden via their show* flag. */
-export const STAGE_ORDER: StageId[] = ["opening", "game", "quiz", "whack", "chaos", "memory", "balloons", "surprises", "stacker", "wheel", "finale"];
+export const STAGE_ORDER: StageId[] = [
+  "opening", "knowMe", "game", "quiz", "scramble", "whack", "chaos", "jigsaw", "memory", "songs", "balloons",
+  "wordSearch", "cakeDecor", "surprises", "stacker", "truthDare", "meter", "treasure", "wheel", "scratch", "vault", "finale",
+];
 const SHOW_FLAG: Partial<Record<StageId, keyof GiftConfig>> = {
   quiz: "showQuiz",
   whack: "showWhack",
@@ -157,6 +189,17 @@ const SHOW_FLAG: Partial<Record<StageId, keyof GiftConfig>> = {
   surprises: "showSurprises",
   stacker: "showStacker",
   wheel: "showWheel",
+  knowMe: "showKnowMe",
+  songs: "showSongs",
+  jigsaw: "showJigsaw",
+  wordSearch: "showWordSearch",
+  scramble: "showScramble",
+  cakeDecor: "showCake",
+  scratch: "showScratch",
+  treasure: "showTreasure",
+  truthDare: "showTruthDare",
+  meter: "showMeter",
+  vault: "showVault",
 };
 export const visibleStages = (c: GiftConfig) => STAGE_ORDER.filter((s) => !SHOW_FLAG[s] || c[SHOW_FLAG[s]!] !== false);
 
@@ -174,6 +217,20 @@ export const MOVABLES: { id: string; label: string; stage: StageId }[] = [
   { id: "balloons.field", label: "Balloon area", stage: "balloons" },
   { id: "wheel.title", label: "Wheel heading", stage: "wheel" },
   { id: "wheel.wheel", label: "Wheel", stage: "wheel" },
+  { id: "knowMe.title", label: "Know-me quiz heading", stage: "knowMe" },
+  { id: "songs.title", label: "Guess the tune heading", stage: "songs" },
+  { id: "jigsaw.title", label: "Jigsaw heading", stage: "jigsaw" },
+  { id: "jigsaw.board", label: "Jigsaw board", stage: "jigsaw" },
+  { id: "wordSearch.title", label: "Word search heading", stage: "wordSearch" },
+  { id: "scramble.title", label: "Scramble heading", stage: "scramble" },
+  { id: "cakeDecor.title", label: "Cake decorating heading", stage: "cakeDecor" },
+  { id: "scratch.title", label: "Scratch card heading", stage: "scratch" },
+  { id: "scratch.card", label: "Scratch card", stage: "scratch" },
+  { id: "treasure.title", label: "Treasure hunt heading", stage: "treasure" },
+  { id: "truthDare.title", label: "Truth/Dare heading", stage: "truthDare" },
+  { id: "meter.title", label: "Dosti meter heading", stage: "meter" },
+  { id: "vault.title", label: "Memory vault heading", stage: "vault" },
+  { id: "opening.countdown", label: "Countdown", stage: "opening" },
   { id: "chaos.frog", label: "Cat", stage: "chaos" },
   { id: "chaos.bubble", label: "Cat speech bubble", stage: "chaos" },
   { id: "chaos.runaway", label: "Runaway button area", stage: "chaos" },
@@ -232,6 +289,9 @@ export const DEFAULT_CONFIG: GiftConfig = {
     skipButton: "Intro skip ⏭",
     loadingText: "Birthday mode load ho raha hai... samose garam ho rahe hain 🥟",
     loadingMs: 2200,
+    countdownDate: "",
+    countdownText: "⏳ Birthday aane mein:",
+    countdownDone: "🎉 Countdown khatam! Aaj hi hai wo din!",
     typingSpeed: 28,
     title: "Mission detected: {name} ka birthday 🚨",
     body: "Aaj ke din ke liye kuch bahut zaroori tasks hain: cake bachana, karele peetna, ek nakhrebaaz billi ko manana, cake ki building banana aur kuch suspicious dabbe kholna. Ready?",
@@ -340,6 +400,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     secretButton: "🤫 Secret message",
     secretMessage: "[Optional: yahan ek dosti wala secret message likho. Khaali chhodo toh button nahi dikhega.]",
     replayButton: "Shuru se dekho 🔁",
+    songButton: "🎵 Birthday song bajao",
   },
   quiz: {
     title: "Birthday IQ Test 🧠",
@@ -380,7 +441,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   wheel: {
     title: "Kismat ka Chakka 🎡",
     hint: "Wheel ghumao aur dekho aaj tumhari kismat mein kya hai!",
-    prizes: ["Imaginary samosa 🥟", "Unlimited birthday excuses 🎟️", "Ek din ki chhutti 🏖️", "Billi ka paw-print 🐾", "Robot ki maafi 🤖", "Double cake 🎂🎂", "Kuch nahi 😂", "VIP treatment 👑", "Karela-free saal 🥒🚫", "Robot ka WiFi password 📶"],
+    prizes: ["Imaginary samosa 🥟", "Unlimited birthday excuses 🎟️", "Ek din ki chhutti 🏖️", "Billi ka paw-print 🐾", "Robot ki maafi 🤖", "Double cake 🎂🎂", "Kuch nahi 😂", "VIP treatment 👑", "Karela-free saal 🥒🚫", "Robot ka WiFi password 📶", "Dare: 10 sec billi ki tarah meow karo 🐱", "Compliment: Tumhari bakchodi world-class hai 🏅"],
     spinButton: "Ghumao! 🎡",
     maxSpins: 3,
     outOfSpins: "Spins khatam! Kismat ne bola: 'Bas kar, aur kitna loge?' 😂",
@@ -413,6 +474,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     howTo: "Patte palto aur same emoji ki jodi milao. Kam moves = zyada izzat. Dhyaan se — beech mein 🃏 Joker card hai. Usse chhua toh Billu Billi saare patte bikhra degi 😼",
     startButton: "Patte bichhao 🃏",
     pairs: "🎂🥟🎈🐱🤖🎁🍫",
+    photos: [],
     seconds: 75,
     jokers: true,
     jokerLine: "🃏 JOKER! Billu Billi ne saare patte paw se bikhra diye. Hehe 🐱",
@@ -442,47 +504,154 @@ export const DEFAULT_CONFIG: GiftConfig = {
     skipButton: "Game skip ⏭",
   },
   showWheel: true,
+  knowMe: {
+    title: "Mujhe kitna jaanti ho? 🤔",
+    intro: "Dosti ka asli test. Galat jawab = ek imaginary thappad 👋 (pyaar se nahi, dosti se)",
+    questions: [
+      "[Mera favourite khaana kya hai?] | *[Sahi jawab] | [Galat jawab 1] | [Galat jawab 2]",
+      "[Main sabse zyada kis cheez se darta/darti hoon?] | *[Sahi jawab] | [Galat jawab 1] | [Galat jawab 2]",
+      "[Hum pehli baar kahan mile the?] | *[Sahi jagah] | [Galat jagah 1] | [Galat jagah 2]",
+      "[Hamari sabse pagal trip kaunsi thi?] | *[Sahi trip] | [Galat 1] | [Galat 2]",
+      "[Hamara inside joke kya hai?] | *[Sahi joke] | [Galat 1] | [Galat 2]",
+    ],
+    rightLines: ["Sahi! Dosti certified ✅", "Waah, CBI se zyada jaankari hai 🕵️", "Ekdum sahi! Yaaddasht tez hai 🧠"],
+    wrongLines: ["Galat! Dosti review pe hai 📝", "Arre! Itne saal mein bhi nahi pata? 😤", "Nope. Ek samosa penalty 🥟"],
+    resultTitle: "Score: {score}/{total} 🎯",
+    resultBody: "Result jo bhi ho, dosti ka contract renew ho gaya hai. Cancel karne ka option nahi hai 😌",
+    nextButton: "Aage chalo ➡️",
+  },
+  songs: {
+    title: "Dhun Pehchano 🎵",
+    hint: "Robot gaana gaa raha hai (bahut besura). Sunke batao kaunsi dhun hai! 🔊 Awaaz on karo.",
+    tunes: [
+      "Happy Birthday 🎂 | G4 G4 A4:2 G4:2 C5:2 B4:4",
+      "Twinkle Twinkle ⭐ | C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2",
+      "Jingle Bells 🔔 | E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4",
+      "Old MacDonald 🐄 | G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:2",
+    ],
+    playButton: "▶️ Dhun bajao",
+    rightLine: "Sahi pakda! Kaan ekdum tez hain 👂🔥",
+    wrongLine: "Galat! Robot ka gaana hi itna kharab tha 🤖🎤",
+    resultTitle: "Music score: {score}/{total} 🎧",
+    nextButton: "Aage chalo ➡️",
+  },
+  jigsaw: {
+    title: "Tukde Jodo 🧩",
+    hint: "Photo ke tukde bikhar gaye! Do tukdon ko tap karke jagah badlo jab tak photo theek na ho jaye.",
+    photo: "",
+    size: 3,
+    doneMessage: "Photo jud gayi! Ab ye wali pehchaan mein aayi? 📸😂",
+    nextButton: "Aage chalo ➡️",
+  },
+  wordSearch: {
+    title: "Shabd Dhoondo 🔍",
+    hint: "Chhupe hue words dhoondo! Word ke pehle akshar pe tap karo, phir aakhri pe.",
+    words: "CAKE|SAMOSA|BILLI|PARTY|GIFT|CANDLE",
+    size: 9,
+    foundLine: "Mil gaya! 🎯",
+    doneLine: "Saare words mil gaye! Achievement: Shabd Jasoos 🕵️",
+    nextButton: "Aage chalo ➡️",
+  },
+  scramble: {
+    title: "Ulta Pulta Shabd 🔀",
+    hint: "Akshar gadbad ho gaye! Sahi order mein tap karke word banao.",
+    words: ["SAMOSA | Chai ka best friend 🥟", "CANDLE | Isse phoonk maarte hain 🕯️", "BALLOON | Hawa se bhara, phoot-ne ko taiyaar 🎈", "BILLI | Meow karti hai 🐱", "PARTY | Aaj iske bina nahi chalega 🥳"],
+    rightLines: ["Sahi! Dimaag ki batti jal gayi 💡", "Waah! Dictionary ho kya? 📖", "Ekdum perfect 🎯"],
+    wrongLine: "Nahi yaar, phir se try karo 🙈",
+    doneLine: "Saare words sulajh gaye! 🧠🏆",
+    nextButton: "Aage chalo ➡️",
+  },
+  cakeDecor: {
+    title: "Cake Sajao 🎂🎨",
+    hint: "Neeche se topping chuno aur cake pe tap karke lagao. Lagi hui cheez ko kheench ke hila bhi sakte ho!",
+    toppings: "🕯️🍓🍒🍫🍬⭐🌸🧁🐱🎉",
+    doneButton: "Cake ready! ✅",
+    ratings: ["Judge ka faisla: 10/10, Masterchef bhi ro pada 😭", "Rating: 9/10. 1 number kata kyunki billi ne chakh liya 🐱", "Ye cake nahi, art hai. Museum mein lagega 🖼️", "Dikhne mein ajeeb, par emotions full 💯"],
+    nextButton: "Aage chalo ➡️",
+  },
+  scratch: {
+    title: "Khurach ke Dekho 🪙",
+    hint: "Ungli se card ko ragdo aur andar chhupa surprise dekho!",
+    message: "🎁 Surprise! [Yahan apna asli gift ya message likho]",
+    reward: "Ye card 1 baar hi chalega. Screenshot le lo 📸",
+    nextButton: "Aage chalo ➡️",
+  },
+  treasure: {
+    title: "Khazane ki Khoj 🗺️",
+    intro: "Har paheli ka jawab likho aur agla clue kholo. Aakhri page pe khazana hai!",
+    clues: [
+      "Mujhe kaat-te hain, phir bhi main rota nahi. Birthday pe sab mera intezaar karte hain. | cake | C se shuru 🎂",
+      "Triangle shape, andar aloo, chai ka best friend. | samosa | S se shuru 🥟",
+      "Roz subah tumhe uthata hoon, aur tum roz mujhe snooze karte ho. | alarm | Wo ⏰ wala",
+      "Main meow karti hoon aur is game ki boss hoon. | billi | Hint: 🐱",
+    ],
+    checkButton: "Check karo 🔑",
+    wrongLine: "Galat jawab! Khazana door bhaag gaya 🏃",
+    finalTitle: "🏴‍☠️ KHAZANA MIL GAYA!",
+    finalMessage: "[Yahan asli surprise likho — jaise 'Apne bag ki side pocket check karo' 😏]",
+    nextButton: "Aage chalo ➡️",
+  },
+  truthDare: {
+    title: "Sach ya Himmat 🎲",
+    hint: "Ek card chuno: Sach ya Himmat. Dhoka mana hai 😤",
+    truths: ["Sabse ajeeb cheez jo tumne 3 baje raat ko Google ki?", "Last time kab bina wajah hasi aayi thi?", "Tumhara sabse bekaar talent kya hai?", "Kaunsa gaana chupke se repeat pe sunte ho?", "Sabse bada jhooth jo bachpan mein bola?"],
+    dares: ["10 second tak murga dance karo 🐓", "Apni best billi wali awaaz nikalo 🐱", "Agle message mein sirf emojis bhejo 😜", "5 second tak bina hase ek seedha chehra banao 😐", "Kisi ko voice note mein 'Happy Birthday to me' gaa ke bhejo 🎤"],
+    nextButton: "Aage chalo ➡️",
+  },
+  meter: {
+    title: "Dosti Pagalpan Meter 🤪📈",
+    intro: "Ek bahut hi scientific machine jo batayegi hamari dosti mein kitna pagalpan hai.",
+    nameA: "{name}",
+    nameB: "[Tumhara naam]",
+    button: "Calculate karo 🧪",
+    steps: ["Bakchodi level scan ho raha hai...", "Samosa sharing history check ho rahi hai... 🥟", "Error: Pagalpan limit cross! 🚨", "Recalibrating... 🔧"],
+    result: "Result: 100% PAGAL DOST 🤪 Machine bhi dar gayi. Ye dosti ab return nahi ho sakti.",
+    nextButton: "Aage chalo ➡️",
+  },
+  vault: {
+    title: "Yaadon ka Locker 🔐",
+    hint: "Har level paar karne pe ek photo unlock hui hai. Tap karke dekho!",
+    photos: [],
+    captions: ["[Photo 1 ke saath ek funny line]", "[Photo 2 ki kahani]", "[Photo 3 — wo din yaad hai?]", "[Photo 4]"],
+    lockedLine: "🔒 Ye abhi locked hai. Aur levels khelo!",
+    nextButton: "Final reveal 🎉",
+  },
+  showKnowMe: true,
+  showSongs: true,
+  showJigsaw: true,
+  showWordSearch: true,
+  showScramble: true,
+  showCake: true,
+  showScratch: true,
+  showTreasure: true,
+  showTruthDare: true,
+  showMeter: true,
+  showVault: true,
   showWhack: true,
   showMemory: true,
   showStacker: true,
   layout: {},
 };
 
-const arr = (v: unknown, d: string[]) => (Array.isArray(v) ? (v as string[]) : d);
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 export function mergeConfig(raw: unknown): GiftConfig {
-  const r = (raw && typeof raw === "object" ? raw : {}) as Partial<GiftConfig>;
-  const d = DEFAULT_CONFIG;
-  const merged: GiftConfig = {
-    ...d,
-    ...r,
-    theme: { ...d.theme, ...(r.theme ?? {}) },
-    opening: { ...d.opening, ...(r.opening ?? {}) },
-    game: { ...d.game, ...(r.game ?? {}) },
-    chaos: { ...d.chaos, ...(r.chaos ?? {}) },
-    surprisesIntro: { ...d.surprisesIntro, ...(r.surprisesIntro ?? {}) },
-    finale: { ...d.finale, ...(r.finale ?? {}) },
-    surprises: Array.isArray(r.surprises) ? r.surprises : d.surprises,
-    quiz: { ...d.quiz, ...(r.quiz ?? {}) },
-    balloons: { ...d.balloons, ...(r.balloons ?? {}) },
-    wheel: { ...d.wheel, ...(r.wheel ?? {}) },
-    whack: { ...d.whack, ...(r.whack ?? {}) },
-    memory: { ...d.memory, ...(r.memory ?? {}) },
-    stacker: { ...d.stacker, ...(r.stacker ?? {}) },
-    layout: r.layout && typeof r.layout === "object" ? r.layout : {},
-  };
-  merged.opening.robotLines = arr(merged.opening.robotLines, d.opening.robotLines);
-  merged.opening.fixReplies = arr(merged.opening.fixReplies, d.opening.fixReplies);
-  merged.chaos.complaints = arr(merged.chaos.complaints, d.chaos.complaints);
-  merged.chaos.tapReactions = arr(merged.chaos.tapReactions, d.chaos.tapReactions);
-  merged.chaos.rareLines = arr(merged.chaos.rareLines, d.chaos.rareLines);
-  merged.chaos.buttonDodges = arr(merged.chaos.buttonDodges, d.chaos.buttonDodges);
-  merged.finale.achievements = arr(merged.finale.achievements, d.finale.achievements);
-  merged.quiz.questions = arr(merged.quiz.questions, d.quiz.questions);
-  merged.quiz.reactions = arr(merged.quiz.reactions, d.quiz.reactions);
-  merged.balloons.messages = arr(merged.balloons.messages, d.balloons.messages);
-  merged.wheel.prizes = arr(merged.wheel.prizes, d.wheel.prizes);
-  merged.finale.jokes = arr(merged.finale.jokes, d.finale.jokes);
+  const r = (isObj(raw) ? raw : {}) as Record<string, unknown>;
+  const d = DEFAULT_CONFIG as unknown as Record<string, unknown>;
+  const out: Record<string, unknown> = { ...d, ...r };
+  for (const [k, dv] of Object.entries(d)) {
+    if (k === "layout") continue;
+    const rv = r[k];
+    if (Array.isArray(dv)) out[k] = Array.isArray(rv) ? rv : dv;
+    else if (isObj(dv)) {
+      const sec: Record<string, unknown> = { ...dv, ...(isObj(rv) ? rv : {}) };
+      // lists inside sections must stay lists
+      for (const [sk, sdv] of Object.entries(dv)) if (Array.isArray(sdv) && !Array.isArray(sec[sk])) sec[sk] = sdv;
+      out[k] = sec;
+    }
+  }
+  out.layout = isObj(r.layout) ? r.layout : {};
+  const merged = out as unknown as GiftConfig;
   if (!["easy", "normal", "hard", "custom"].includes(merged.game.difficulty)) merged.game.difficulty = "normal";
   return merged;
 }
