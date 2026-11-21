@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { checkPassword, getGift, saveGift } from "@/lib/gift.functions";
+import { checkPassword, getGift, saveGift, uploadPhoto } from "@/lib/gift.functions";
 import { DEFAULT_CONFIG, MOVABLES, STAGE_ORDER, layoutOf, mergeConfig, type BoxAnim, type GiftConfig, type LayoutItem, type StageId, type Surprise } from "@/lib/gift-config";
 import { Experience } from "@/components/gift/Experience";
 import { EditContext } from "@/components/gift/fx";
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/edit")({
 });
 
 type Stage = StageId;
-type Field = { path: string; label: string; kind?: "text" | "long" | "color" | "number" | "select" | "bool" | "list"; options?: string[]; min?: number; max?: number };
+type Field = { path: string; label: string; kind?: "text" | "long" | "color" | "number" | "select" | "bool" | "list" | "date" | "photo" | "photos"; options?: string[]; min?: number; max?: number; maxPhotos?: number };
 
 const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] = [
   {
@@ -46,6 +46,17 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "showBalloons", label: "Show the balloon pop", kind: "bool" },
       { path: "showSurprises", label: "Show the surprise boxes", kind: "bool" },
       { path: "showWheel", label: "Show the wheel of fortune", kind: "bool" },
+      { path: "showKnowMe", label: "Show the know-me quiz", kind: "bool" },
+      { path: "showSongs", label: "Show guess the tune", kind: "bool" },
+      { path: "showJigsaw", label: "Show the photo puzzle", kind: "bool" },
+      { path: "showWordSearch", label: "Show the word search", kind: "bool" },
+      { path: "showScramble", label: "Show scrambled words", kind: "bool" },
+      { path: "showCake", label: "Show cake decorating", kind: "bool" },
+      { path: "showScratch", label: "Show the scratch card", kind: "bool" },
+      { path: "showTreasure", label: "Show the treasure hunt", kind: "bool" },
+      { path: "showTruthDare", label: "Show truth or dare", kind: "bool" },
+      { path: "showMeter", label: "Show the friendship meter", kind: "bool" },
+      { path: "showVault", label: "Show the memory locker", kind: "bool" },
     ],
   },
   {
@@ -62,6 +73,9 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "opening.skipButton", label: "Skip intro button" },
       { path: "opening.loadingText", label: "Loading text" },
       { path: "opening.loadingMs", label: "Loading time (ms)", kind: "number", min: 300, max: 10000 },
+      { path: "opening.countdownDate", label: "Birthday date for countdown", kind: "date" },
+      { path: "opening.countdownText", label: "Countdown heading" },
+      { path: "opening.countdownDone", label: "Message when birthday arrives" },
       { path: "opening.title", label: "Heading after loading" },
       { path: "opening.body", label: "Message", kind: "long" },
       { path: "opening.button", label: "Start button" },
@@ -209,6 +223,135 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
     ],
   },
   {
+    id: "knowMe", title: "Know-me Quiz", stage: "knowMe",
+    fields: [
+      { path: "knowMe.title", label: "Title" },
+      { path: "knowMe.intro", label: "Intro", kind: "long" },
+      { path: "knowMe.questions", label: "Questions — one per line: Question | *correct answer | wrong answer", kind: "list" },
+      { path: "knowMe.rightLines", label: "Correct-answer reactions (one per line)", kind: "list" },
+      { path: "knowMe.wrongLines", label: "Wrong-answer reactions (one per line)", kind: "list" },
+      { path: "knowMe.resultTitle", label: "Result title ({score} and {total} work here)" },
+      { path: "knowMe.resultBody", label: "Result message", kind: "long" },
+      { path: "knowMe.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "songs", title: "Guess the Tune", stage: "songs",
+    fields: [
+      { path: "songs.title", label: "Title" },
+      { path: "songs.hint", label: "Instructions", kind: "long" },
+      { path: "songs.tunes", label: "Song names and note sequences — one per line: Song name | G4 A4 B4", kind: "list" },
+      { path: "songs.playButton", label: "Play button" },
+      { path: "songs.rightLine", label: "Correct-answer message" },
+      { path: "songs.wrongLine", label: "Wrong-answer message" },
+      { path: "songs.resultTitle", label: "Result title ({score} and {total} work here)" },
+      { path: "songs.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "jigsaw", title: "Photo Puzzle", stage: "jigsaw",
+    fields: [
+      { path: "jigsaw.title", label: "Title" },
+      { path: "jigsaw.hint", label: "Instructions", kind: "long" },
+      { path: "jigsaw.photo", label: "Puzzle photo", kind: "photo" },
+      { path: "jigsaw.size", label: "Puzzle grid size", kind: "number", min: 2, max: 5 },
+      { path: "jigsaw.doneMessage", label: "Solved message", kind: "long" },
+      { path: "jigsaw.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "wordSearch", title: "Word Search", stage: "wordSearch",
+    fields: [
+      { path: "wordSearch.title", label: "Title" },
+      { path: "wordSearch.hint", label: "Instructions", kind: "long" },
+      { path: "wordSearch.words", label: "Words to find (separate with |, commas, or new lines)" },
+      { path: "wordSearch.size", label: "Grid size", kind: "number", min: 6, max: 12 },
+      { path: "wordSearch.foundLine", label: "Found-word message" },
+      { path: "wordSearch.doneLine", label: "All-found message" },
+      { path: "wordSearch.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "scramble", title: "Scrambled Words", stage: "scramble",
+    fields: [
+      { path: "scramble.title", label: "Title" },
+      { path: "scramble.hint", label: "Instructions", kind: "long" },
+      { path: "scramble.words", label: "Words and hints — one per line: WORD | hint", kind: "list" },
+      { path: "scramble.rightLines", label: "Correct-answer reactions (one per line)", kind: "list" },
+      { path: "scramble.wrongLine", label: "Wrong-answer message" },
+      { path: "scramble.doneLine", label: "Completed message" },
+      { path: "scramble.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "cakeDecor", title: "Cake Decorating", stage: "cakeDecor",
+    fields: [
+      { path: "cakeDecor.title", label: "Title" },
+      { path: "cakeDecor.hint", label: "Instructions", kind: "long" },
+      { path: "cakeDecor.toppings", label: "Toppings (emojis)" },
+      { path: "cakeDecor.doneButton", label: "Finish button" },
+      { path: "cakeDecor.ratings", label: "Random cake reviews (one per line)", kind: "list" },
+      { path: "cakeDecor.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "scratch", title: "Scratch Card", stage: "scratch",
+    fields: [
+      { path: "scratch.title", label: "Title" },
+      { path: "scratch.hint", label: "Instructions", kind: "long" },
+      { path: "scratch.message", label: "Hidden message", kind: "long" },
+      { path: "scratch.reward", label: "Reward line", kind: "long" },
+      { path: "scratch.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "treasure", title: "Treasure Hunt", stage: "treasure",
+    fields: [
+      { path: "treasure.title", label: "Title" },
+      { path: "treasure.intro", label: "Intro", kind: "long" },
+      { path: "treasure.clues", label: "Riddle, answer and optional hint — one per line: riddle | answer | hint", kind: "list" },
+      { path: "treasure.checkButton", label: "Check-answer button" },
+      { path: "treasure.wrongLine", label: "Wrong-answer message" },
+      { path: "treasure.finalTitle", label: "Treasure title" },
+      { path: "treasure.finalMessage", label: "Final surprise", kind: "long" },
+      { path: "treasure.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "truthDare", title: "Truth or Dare", stage: "truthDare",
+    fields: [
+      { path: "truthDare.title", label: "Title" },
+      { path: "truthDare.hint", label: "Instructions", kind: "long" },
+      { path: "truthDare.truths", label: "Truth prompts (one per line)", kind: "list" },
+      { path: "truthDare.dares", label: "Dare prompts (one per line)", kind: "list" },
+      { path: "truthDare.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "meter", title: "Friendship Meter", stage: "meter",
+    fields: [
+      { path: "meter.title", label: "Title" },
+      { path: "meter.intro", label: "Intro", kind: "long" },
+      { path: "meter.nameA", label: "First name" },
+      { path: "meter.nameB", label: "Second name" },
+      { path: "meter.button", label: "Start button" },
+      { path: "meter.steps", label: "Meter messages (one per line)", kind: "list" },
+      { path: "meter.result", label: "Final result", kind: "long" },
+      { path: "meter.nextButton", label: "Continue button" },
+    ],
+  },
+  {
+    id: "vault", title: "Memory Locker", stage: "vault",
+    fields: [
+      { path: "vault.title", label: "Title" },
+      { path: "vault.hint", label: "Instructions", kind: "long" },
+      { path: "vault.photos", label: "Locker photos", kind: "photos", maxPhotos: 4 },
+      { path: "vault.captions", label: "Photo captions (one per line)", kind: "list" },
+      { path: "vault.lockedLine", label: "Locked-photo message" },
+      { path: "vault.nextButton", label: "Continue button" },
+    ],
+  },
+  {
     id: "finale", title: "Final Reveal", stage: "finale",
     fields: [
       { path: "finale.preTitle", label: "Small line above" },
@@ -224,6 +367,7 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "finale.secretButton", label: "Secret message button" },
       { path: "finale.secretMessage", label: "Secret message (empty = hidden)", kind: "long" },
       { path: "finale.replayButton", label: "Replay button" },
+      { path: "finale.songButton", label: "Birthday song button" },
     ],
   },
   {
@@ -390,7 +534,7 @@ function Editor() {
           </div>
 
           <div className="space-y-4 rounded-xl border bg-background p-4">
-            {sec.fields.map((f) => <FieldInput key={f.path} f={f} value={getPath(cfg, f.path)} onChange={(v) => update(setPath(cfg, f.path, v))} />)}
+            {sec.fields.map((f) => <FieldInput key={f.path} f={f} value={getPath(cfg, f.path)} password={password} onChange={(v) => update(setPath(cfg, f.path, v))} />)}
             {section === "surprises" && <SurpriseEditor cfg={cfg} update={update} />}
             {section === "layout" && <LayoutPanel cfg={cfg} update={update} selected={selected} setSelected={setSelected} snap={snap} setSnap={setSnap} jump={(s) => { setPreviewStage(s); setMode("arrange"); }} />}
           </div>
@@ -440,7 +584,7 @@ function NumberInput({ f, value, onChange }: { f: Field; value: number; onChange
   );
 }
 
-function FieldInput({ f, value, onChange }: { f: Field; value: unknown; onChange: (v: unknown) => void }) {
+function FieldInput({ f, value, password, onChange }: { f: Field; value: unknown; password: string; onChange: (v: unknown) => void }) {
   const base = "w-full rounded-md border bg-background px-3 py-2 text-sm";
   return (
     <label className="block">
@@ -448,11 +592,85 @@ function FieldInput({ f, value, onChange }: { f: Field; value: unknown; onChange
       {f.kind === "long" ? <textarea className={base} rows={3} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />
         : f.kind === "list" ? <textarea className={base} rows={5} value={((value as string[]) ?? []).join("\n")} onChange={(e) => onChange(e.target.value.split("\n"))} />
         : f.kind === "color" ? <input type="color" className="h-10 w-20 rounded border" value={String(value)} onChange={(e) => onChange(e.target.value)} />
+        : f.kind === "date" ? <input type="date" className={base} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />
+        : f.kind === "photo" || f.kind === "photos" ? <PhotoField f={f} value={value} password={password} onChange={onChange} />
         : f.kind === "number" ? <NumberInput f={f} value={Number(value)} onChange={onChange} />
         : f.kind === "bool" ? <input type="checkbox" className="h-5 w-5" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
         : f.kind === "select" ? <select className={base} value={String(value)} onChange={(e) => onChange(e.target.value)}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
         : <input className={base} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />}
     </label>
+  );
+}
+
+async function preparePhoto(file: File) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d");
+  if (!context) {
+    bitmap.close();
+    throw new Error("Could not prepare this photo.");
+  }
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.82);
+}
+
+function PhotoField({ f, value, password, onChange }: { f: Field; value: unknown; password: string; onChange: (v: unknown) => void }) {
+  const multiple = f.kind === "photos";
+  const current = multiple
+    ? (Array.isArray(value) ? value.filter((x): x is string => typeof x === "string" && !!x) : [])
+    : (typeof value === "string" && value ? [value] : []);
+  const limit = multiple ? f.maxPhotos ?? 8 : 1;
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const upload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.currentTarget.files ?? []).slice(0, multiple ? Math.max(0, limit - current.length) : 1);
+    event.currentTarget.value = "";
+    if (!files.length) return;
+    if (password.length < 4) {
+      setMessage("Enter your creator password above first (at least 4 characters).");
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+    const uploaded: string[] = [];
+    try {
+      for (const file of files) {
+        const dataUrl = await preparePhoto(file);
+        const result = await uploadPhoto({ data: { password, dataUrl } });
+        uploaded.push(result.url);
+      }
+      setMessage("Photo uploaded. Save changes to keep it.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Photo upload failed. Try again.");
+    } finally {
+      if (uploaded.length) onChange(multiple ? [...current, ...uploaded].slice(0, limit) : uploaded[0] ?? "");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <input type="file" accept="image/jpeg,image/png,image/webp" multiple={multiple} disabled={busy || (multiple && current.length >= limit)} onChange={upload} className="block w-full text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-2 file:font-semibold disabled:opacity-50" />
+      <p className="text-xs text-muted-foreground">JPG, PNG, or WebP. Photos are resized before upload. Enter the creator password above.</p>
+      {current.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {current.map((url, index) => (
+            <div key={`${url}-${index}`} className="relative overflow-hidden rounded-md border bg-muted">
+              <img src={url} alt={`Photo ${index + 1}`} className="h-24 w-full object-cover" />
+              <button type="button" aria-label={`Remove photo ${index + 1}`} className="absolute right-1 top-1 rounded-full border bg-background px-2 font-bold" onClick={() => onChange(multiple ? current.filter((_, i) => i !== index) : "")}>×</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {busy && <p className="text-sm font-semibold">Uploading photo…</p>}
+      {message && <p role="status" className="text-sm font-semibold text-muted-foreground">{message}</p>}
+    </div>
   );
 }
 
