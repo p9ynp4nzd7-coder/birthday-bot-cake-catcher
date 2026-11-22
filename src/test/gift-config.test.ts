@@ -37,4 +37,24 @@ describe("new mini-games", () => {
     expect(v.indexOf("whack")).toBeLessThan(v.indexOf("chaos"));
     expect(visibleStages(DEFAULT_CONFIG)).toEqual(STAGE_ORDER);
   });
+
+  it("lets the creator hide each added game independently", () => {
+    const controls = [
+      ["showKnowMe", "knowMe"],
+      ["showSongs", "songs"],
+      ["showJigsaw", "jigsaw"],
+      ["showWordSearch", "wordSearch"],
+      ["showScramble", "scramble"],
+      ["showCake", "cakeDecor"],
+      ["showScratch", "scratch"],
+      ["showTreasure", "treasure"],
+      ["showTruthDare", "truthDare"],
+      ["showMeter", "meter"],
+      ["showVault", "vault"],
+    ] as const;
+
+    for (const [flag, stage] of controls) {
+      expect(visibleStages(mergeConfig({ [flag]: false }))).not.toContain(stage);
+    }
+  });
 });

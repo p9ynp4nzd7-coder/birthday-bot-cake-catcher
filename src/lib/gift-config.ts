@@ -478,7 +478,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     seconds: 75,
     jokers: true,
     jokerLine: "🃏 JOKER! Billu Billi ne saare patte paw se bikhra diye. Hehe 🐱",
-    matchLines: "Jodi ban gayi! 🤝|Shaadi pakki... matlab jodi pakki 😂|Dimaag tez hai! 🧠|Sharp memory 🔥|Waah ustaad!",
+    matchLines: "Jodi ban gayi! 🤝|Teamwork OP! 🤜🤛|Dimaag tez hai! 🧠|Sharp memory 🔥|Waah ustaad!",
     missLines: "Nahi yaar 🙈|Galat jodi, tension mat lo|Yaad karo, yaad karo... 🤔|Haha, ye dono dost nahi hain 😂",
     winTitle: "Achievement: Hathi jaisi yaaddasht 🐘🏆",
     loseTitle: "Time khatam! Yaaddasht ne bhi chhutti le li 🏖️",
@@ -506,7 +506,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   showWheel: true,
   knowMe: {
     title: "Mujhe kitna jaanti ho? 🤔",
-    intro: "Dosti ka asli test. Galat jawab = ek imaginary thappad 👋 (pyaar se nahi, dosti se)",
+    intro: "Dosti ka asli test. Galat jawab = ek imaginary thappad 👋 (sirf acting hai, chill)",
     questions: [
       "[Mera favourite khaana kya hai?] | *[Sahi jawab] | [Galat jawab 1] | [Galat jawab 2]",
       "[Main sabse zyada kis cheez se darta/darti hoon?] | *[Sahi jawab] | [Galat jawab 1] | [Galat jawab 2]",

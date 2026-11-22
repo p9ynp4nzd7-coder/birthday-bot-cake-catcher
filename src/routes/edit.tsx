@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { checkPassword, getGift, saveGift, uploadPhoto } from "@/lib/gift.functions";
 import { DEFAULT_CONFIG, MOVABLES, STAGE_ORDER, layoutOf, mergeConfig, type BoxAnim, type GiftConfig, type LayoutItem, type StageId, type Surprise } from "@/lib/gift-config";
 import { Experience } from "@/components/gift/Experience";
@@ -142,6 +142,7 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
     fields: [
       ...gameText("memory"),
       { path: "memory.pairs", label: "Card emojis (one per pair, max 8)" },
+      { path: "memory.photos", label: "Card photos (upload at least 2; uses photos instead of emojis)", kind: "photos", maxPhotos: 8 },
       { path: "memory.seconds", label: "Time limit (seconds)", kind: "number", min: 10, max: 300 },
       { path: "memory.jokers", label: "Add 2 sneaky Joker cards that shuffle everything", kind: "bool" },
       { path: "memory.jokerLine", label: "Joker message" },
@@ -627,7 +628,7 @@ function PhotoField({ f, value, password, onChange }: { f: Field; value: unknown
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  const upload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const upload = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.currentTarget.files ?? []).slice(0, multiple ? Math.max(0, limit - current.length) : 1);
     event.currentTarget.value = "";
     if (!files.length) return;
