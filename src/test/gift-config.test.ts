@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG, STAGE_ORDER, mergeConfig, visibleStages } from "@/lib/gift-config";
+import { isPhotoUploadPasswordValid } from "@/lib/gift.functions";
 
 describe("mergeConfig", () => {
   it("keeps the creator's saved text when upgrading", () => {
@@ -56,5 +57,14 @@ describe("new mini-games", () => {
     for (const [flag, stage] of controls) {
       expect(visibleStages(mergeConfig({ [flag]: false }))).not.toContain(stage);
     }
+  });
+});
+
+describe("photo upload access", () => {
+  it("requires a previously saved creator password and an exact hash match", () => {
+    expect(isPhotoUploadPasswordValid(null, "hash")).toBe(false);
+    expect(isPhotoUploadPasswordValid(undefined, "hash")).toBe(false);
+    expect(isPhotoUploadPasswordValid("saved-hash", "wrong-hash")).toBe(false);
+    expect(isPhotoUploadPasswordValid("saved-hash", "saved-hash")).toBe(true);
   });
 });

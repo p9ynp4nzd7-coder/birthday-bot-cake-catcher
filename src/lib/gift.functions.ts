@@ -7,6 +7,10 @@ async function hash(text: string) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+export function isPhotoUploadPasswordValid(storedHash: string | null | undefined, providedHash: string) {
+  return !!storedHash && storedHash === providedHash;
+}
+
 export const getGift = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
@@ -68,8 +72,10 @@ export const uploadPhoto = createServerFn({ method: "POST" })
   })
   .handler(async ({ data: input }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin.from("gifts").select("key_hash").eq("id", GIFT_ID).maybeSingle();
-    if (row?.key_hash && row.key_hash !== (await hash(input.password))) throw new Error("Wrong creator password.");
+    const { data: row, error: readErr } = await supabaseAdmin.from("gifts").select("key_hash").eq("id", GIFT_ID).maybeSingle();
+    if (readErr) throw new Error("Could not reach the server. Try again.");
+    if (!row?.key_hash) throw new Error("Save your creator password before uploading photos.");
+    if (!isPhotoUploadPasswordValid(row.key_hash, await hash(input.password))) throw new Error("Wrong creator password.");
     const [, type = "jpeg", b64 = ""] = /^data:image\/(\w+);base64,(.*)$/.exec(input.dataUrl) ?? [];
     const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
     const ext = type === "png" ? "png" : type === "webp" ? "webp" : "jpg";
