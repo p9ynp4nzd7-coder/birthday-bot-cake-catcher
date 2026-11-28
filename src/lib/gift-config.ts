@@ -267,7 +267,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   opening: {
     alert: "⚠️ BIRTHDAY.EXE HAS STOPPED WORKING ⚠️",
     errorTitle: "Fatal Error 0xCAKE",
-    errorReason: "Reason: {nickname} ki birthday energy government ki recommended limit se zyada ho gayi hai. (Ye ek nakli error hai, ghabrao mat 😌)",
+    errorReason: "Reason: SAMEEKSHA ki birthday ke Khushi se robot pagal ho gaya hai.",
     robotLines: [
       "System hang ho gaya. Birthday energy handle nahi ho rahi.",
       "Error 404: Cake ka budget not found.",
@@ -279,7 +279,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
       "Mera RAM 2GB hai aur tumhari energy 200GB. Kaise chalega?",
       "Ek aur tap aur main Windows update chala dunga. 47 minute ka. 😈",
     ],
-    fixButton: "🔧 System fix karo",
+    fixButton: "🔧 Robot sahi karo ",
     fixReplies: [
       "Restart kar raha hoon... 🔄",
       "Restart fail. Maine power button ko bhi try kiya. Usne mana kar diya.",
