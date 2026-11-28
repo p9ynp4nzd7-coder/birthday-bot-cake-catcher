@@ -299,7 +299,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   },
   game: {
     title: "Cake bachao 🎂",
-    howTo: "Plate ko ungli se left-right ghumao (ya arrow keys / A-D). Cake, gifts, coins pakdo. Karela 🥒, mirchi 🌶️, homework 📚 aur alarm ⏰ se bachna! 🛡️ shield, 🐢 slow-mo aur 🧲 magnet bonus hain.",
+    howTo: "Plate ko ungli se left-right ghumao.\nCake, gifts, coins ko pakdo. \nKarela 🥒, mirchi 🌶️, homework 📚 aur alarm ⏰ se bachna! .\n🛡️ shield, 🐢 slow-mo aur 🧲 magnet bonus hain.",
     startButton: "Chalo khelte hain 🎮",
     difficulty: "normal",
     target: 20,
