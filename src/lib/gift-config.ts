@@ -545,7 +545,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   },
   wordSearch: {
     title: "Shabd Dhoondo 🔍",
-    hint: "Chhupe hue words dhoondo! Word ke pehle akshar pe tap karo, phir aakhri pe.",
+    hint: "Chhupe hue words dhoondo! Word ke pehle word  pe tap karo, phir aakhri pe.",
     words: "CAKE|SAMOSA|BILLI|PARTY|GIFT|CANDLE",
     size: 9,
     foundLine: "Mil gaya! 🎯",
