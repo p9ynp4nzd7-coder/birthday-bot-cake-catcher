@@ -366,7 +366,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     { id: "s3", emoji: "🧰", label: "Dabba 3", message: "Secret mission: Agle 5 second kuch mat karo. ...Shabaash, mission complete 🫡", visible: true, anim: "shake" },
     { id: "s4", emoji: "🗃️", label: "Dabba 4", message: "Congratulations! You are now certified in Birthday Management 📜", visible: true, anim: "flip" },
     { id: "s5", emoji: "🥚", label: "Rahasya anda", message: "Is box mein kuch nahi hai. Seriously. Next wala kholo. 🙃", visible: true, anim: "pop" },
-    { id: "s6", emoji: "✉️", label: "Personal note", message: "[Yahan apni taraf se ek funny baat likho jo use hasaa de 😂]", visible: true, anim: "flip" },
+    { id: "s6", emoji: "✉️", label: "Personal note", message: "🙈MOTKI 🙈", visible: true, anim: "flip" },
   ],
   finale: {
     preTitle: "Ruko ruko... system theek ho gaya! 🛠️",
