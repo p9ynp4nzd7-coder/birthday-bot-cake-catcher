@@ -372,8 +372,8 @@ export const DEFAULT_CONFIG: GiftConfig = {
     preTitle: "Ruko ruko... system theek ho gaya! 🛠️",
     title: "HAPPY BIRTHDAY, YOU ABSOLUTE LEGEND! 🎉",
     message:
-      "Congratulations {name}! Tumne survive kiya:\n✓ Ek toota hua robot\n✓ Ek nakhrebaaz billi\n✓ Kai karela attacks (aur unki pitaai 🔨)\n✓ Ek cheating Joker card 🃏\n✓ Ek tedhi cake building 🏗️\n✓ Ek button jise bhaagne ki bimari hai\n\nTumhare rewards:\n🎟️ Unlimited birthday excuses\n🎂 Imaginary cake\n📈 Ek saal ka extra experience\n\nHave an awesome birthday! 🥳",
-    signoff: "— [Tumhara naam] 😎",
+      "Congratulations Sameeksha! aapne aaj survive kiya:\n✓ Ek Pagal robot\n✓ Ek nakhrebaaz billi\n✓ Kai karela attacks (aur unki pitaai 🔨)\n✓ Ek cheating Joker card 🃏\n✓ Ek tedhi cake building 🏗️\n✓ Ek button jise bhaagne ki bimari hai\n\nTumhare rewards:\n🎟️ Unlimited birthday excuses\n🎂 Ek bada sa  cake\n📈 Ek saal ka extra experience\n\nHave an awesome birthday! 🥳",
+    signoff: "— MY GIRL 😎",
     candles: 5,
     candleHint: "Mombattiyon ko tap karke bujhao 🕯️",
     candlesDone: "Wish register ho gayi! Processing time: 3-5 working days 📨",
