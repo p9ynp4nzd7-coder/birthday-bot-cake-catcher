@@ -570,7 +570,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     nextButton: "Aage chalo ➡️",
   },
   scratch: {
-    title: "Khurach ke Dekho 🪙",
+    title: "Scratch kar ke Dekho 🪙",
     hint: "Ungli se card ko ragdo aur andar chhupa surprise dekho!",
     message: "🎁 Surprise! [Yahan apna asli gift ya message likho]",
     reward: "Ye card 1 baar hi chalega. Screenshot le lo 📸",
