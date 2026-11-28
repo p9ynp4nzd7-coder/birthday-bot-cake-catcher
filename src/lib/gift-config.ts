@@ -350,7 +350,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     buttonAttempts: 5,
     buttonCaught: "Okay, pakad liya. Khush? Reward: ek imaginary samosa 🥟",
     easyButtonLabel: "Main thak gayi, seedha close karo",
-    verdict: "Final faisla: Case dismiss. {name} guilty hai... birthday pe itna maza karne ki 🔨",
+    verdict: "Final faisla: Case dismiss. SAMEEKSHA Doshi hai... birthday pe itna maza karne ki 🔨",
     nextButton: "Faisla manzoor ✅",
   },
   surprisesIntro: {
