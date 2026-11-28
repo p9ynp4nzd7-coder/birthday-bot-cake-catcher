@@ -439,7 +439,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     nextButton: "Aage chalo ➡️",
   },
   wheel: {
-    title: "Kismat ka Chakka 🎡",
+    title: "Kismat ka pahiya🎡",
     hint: "Wheel ghumao aur dekho aaj tumhari kismat mein kya hai!",
     prizes: ["Imaginary samosa 🥟", "Unlimited birthday excuses 🎟️", "Ek din ki chhutti 🏖️", "Billi ka paw-print 🐾", "Robot ki maafi 🤖", "Double cake 🎂🎂", "Kuch nahi 😂", "VIP treatment 👑", "Karela-free saal 🥒🚫", "Robot ka WiFi password 📶", "Dare: 10 sec billi ki tarah meow karo 🐱", "Compliment: Tumhari bakchodi world-class hai 🏅"],
     spinButton: "Ghumao! 🎡",
