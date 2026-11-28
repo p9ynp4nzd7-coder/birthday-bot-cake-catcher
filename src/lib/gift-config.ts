@@ -509,7 +509,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     intro: "Asli test. Galat jawab = ek imaginary thappad 👋 ",
     questions: [
       "Mera favourite khaana kya hai? | *Kobi ka sabji | Karela ka sabji | BAIGAN ka Sabji",
-      "[Main sabse zyada kis cheez se darta/darti hoon?] | *[Sahi jawab] | [Galat jawab 1] | [Galat jawab 2]",
+      "Main sabse zyada kis Game ko khela hoon? | *LEAGUE OF LEGENDS  | FREEFIRE | PLAYER UNKNOWN BATTLEGROUND ",
       "[Hum pehli baar kahan mile the?] | *[Sahi jagah] | [Galat jagah 1] | [Galat jagah 2]",
       "[Hamari sabse pagal trip kaunsi thi?] | *[Sahi trip] | [Galat 1] | [Galat 2]",
       "[Hamara inside joke kya hai?] | *[Sahi joke] | [Galat 1] | [Galat 2]",
