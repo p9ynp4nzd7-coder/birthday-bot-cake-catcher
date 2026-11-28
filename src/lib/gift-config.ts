@@ -510,7 +510,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     questions: [
       "Mera favourite khaana kya hai? | *Kobi ka sabji | Karela ka sabji | BAIGAN ka Sabji",
       "Main sabse zyada kis Game ko khela hoon? | *LEAGUE OF LEGENDS  | FREEFIRE | PLAYER UNKNOWN BATTLEGROUND ",
-      "[Hum pehli baar kahan mile the?] | *[Sahi jagah] | [Galat jagah 1] | [Galat jagah 2]",
+      "Hum pehli baar kahan mile the? | *TUISION | UNIVERSITY | SCHOOL",
       "[Hamari sabse pagal trip kaunsi thi?] | *[Sahi trip] | [Galat 1] | [Galat 2]",
       "[Hamara inside joke kya hai?] | *[Sahi joke] | [Galat 1] | [Galat 2]",
     ],
