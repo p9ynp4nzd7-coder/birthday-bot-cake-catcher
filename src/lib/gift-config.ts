@@ -588,7 +588,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     checkButton: "Check karo 🔑",
     wrongLine: "Galat jawab! Khazana door bhaag gaya 🏃",
     finalTitle: "🏴‍☠️ KHAZANA MIL GAYA!",
-    finalMessage: "[Yahan asli surprise likho — jaise 'Apne bag ki side pocket check karo' 😏]",
+    finalMessage: "Asli surprise:- Aaj aapje ghar pe ek gift jayega mere taraf se accept kr lena 😏",
     nextButton: "Aage chalo ➡️",
   },
   truthDare: {
