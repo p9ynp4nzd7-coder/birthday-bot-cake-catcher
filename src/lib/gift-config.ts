@@ -470,7 +470,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     skipButton: "Game skip ⏭",
   },
   memory: {
-    title: "Jodi Milao 🃏",
+    title: "Patto Ki pair lago 🃏",
     howTo: "Patte palto aur same emoji ki jodi milao. Kam moves = zyada izzat. Dhyaan se — beech mein 🃏 Joker card hai. Usse chhua toh Billu Billi saare patte bikhra degi 😼",
     startButton: "Patte bichhao 🃏",
     pairs: "🎂🥟🎈🐱🤖🎁🍫",
