@@ -601,8 +601,8 @@ export const DEFAULT_CONFIG: GiftConfig = {
   meter: {
     title: "Dosti Pagalpan Meter 🤪📈",
     intro: "Ek bahut hi scientific machine jo batayegi hamari dosti mein kitna pagalpan hai.",
-    nameA: "{name}",
-    nameB: "[Tumhara naam]",
+    nameA: "Sameeksha",
+    nameB: "PRIYANSHU",
     button: "Calculate karo 🧪",
     steps: ["Bakchodi level scan ho raha hai...", "Samosa sharing history check ho rahi hai... 🥟", "Error: Pagalpan limit cross! 🚨", "Recalibrating... 🔧"],
     result: "Result: 100% PAGAL DOST 🤪 Machine bhi dar gayi. Ye dosti ab return nahi ho sakti.",
