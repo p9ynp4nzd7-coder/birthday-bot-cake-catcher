@@ -555,7 +555,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   scramble: {
     title: "Ulta Pulta WORDS 🔀",
     hint: "Akshar gadbad ho gaye! Sahi order mein tap karke word banao.",
-    words: ["SAMOSA | Chai ka best friend 🥟", "CANDLE | Isse phoonk maarte hain 🕯️", "BALLOON | Hawa se bhara, phoot-ne ko taiyaar 🎈", "BILLI | Meow karti hai 🐱", "PARTY | Aaj iske bina nahi chalega 🥳"],
+    words: ["SAMOSA | Andar allu renta hai or aapse chut nahi raha iska aadat hafta me ek do dawa lete hai🥟", "CANDLE | Isse phoonk maarte hain 🕯️", "BALLOON | Hawa se bhara, phoot-ne ko taiyaar 🎈", "BILLI | Meow karti hai 🐱", "PARTY | Aaj iske bina nahi chalega 🥳"],
     rightLines: ["Sahi! Dimaag ki batti jal gayi 💡", "Waah! Dictionary ho kya? 📖", "Ekdum perfect 🎯"],
     wrongLine: "Nahi yaar, phir se try karo 🙈",
     doneLine: "Saare words sulajh gaye! 🧠🏆",
