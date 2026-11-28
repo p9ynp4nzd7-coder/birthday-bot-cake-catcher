@@ -408,7 +408,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     questions: [
       "Birthday pe sabse zaroori cheez kya hai? | Cake 🎂 | Aur cake 🍰 | Doosre ka cake 🧁 | Sab ka cake 🎂🎂",
       "Agar karela birthday pe aaye toh kya karein? | Bhaga do 🏃 | Billi ko de do 🐱 | Ignore 🙈 | Police bulao 🚓",
-      "Robot ne system kyun crash kiya? | Birthday energy ⚡ | Salary nahi mili 💸 | Bore ho gaya 😴 | Sab upar wale 🤷",
+      "birthday pr sabre high kya rehta hai ? | Birthday energy ⚡ | Salary nahi mili 💸 | Bore ho gaya 😴 | Sab upar wale 🤷",
       "Ek saal aur bade hone ka matlab? | +1 experience 📈 | +1 candle 🕯️ | +1 excuse 🎟️ | +1 samosa 🥟",
       "Billu Billi ki favourite cheez? | Complaint karna 📝 | Cake churana 🎂 | Khaali dabba 📦 | Sab kuch 🐱",
       "Birthday pe diet ka kya status hai? | Kal se 🙃 | Agle saal se 📅 | Diet kya hoti hai? 🤔 | Cake hi diet hai 🎂",
