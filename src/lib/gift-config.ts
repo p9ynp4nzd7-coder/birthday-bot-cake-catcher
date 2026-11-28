@@ -294,7 +294,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     countdownDone: "🎉 Countdown khatam! Aaj hi hai wo din!",
     typingSpeed: 28,
     title: "Mission detected: {name} ka birthday 🚨",
-    body: "Aaj ke din ke liye kuch bahut zaroori tasks hain: cake bachana, karele peetna, ek nakhrebaaz billi ko manana, cake ki building banana aur kuch suspicious dabbe kholna. Ready?",
+    body: "Aaj ke din ke liye kuch bahut Important tasks hain: cake bachana, karele peetna, ek nakhrebaaz billi ko manana, cake ki building banana aur kuch Mystry     dabbe kholna. Ready?",
     button: "Haan, mission shuru karo 🚀",
   },
   game: {
