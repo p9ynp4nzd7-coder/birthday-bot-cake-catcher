@@ -558,7 +558,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     words: ["SAMOSA | Andar allu renta hai or aapse chut nahi raha iska aadat hafta me ek do dawa lete hai🥟", "CANDLE | Isse phoonk maarte hain 🕯️", "BALLOON | Hawa se bhara, phoot-ne ko taiyaar 🎈", "BILLI | Meow karti hai 🐱", "PARTY | Aaj iske bina nahi chalega 🥳"],
     rightLines: ["Sahi! Dimaag ki batti jal gayi 💡", "Waah! Dictionary ho kya? 📖", "Ekdum perfect 🎯"],
     wrongLine: "Nahi yaar, phir se try karo 🙈",
-    doneLine: "Saare words sulajh gaye! 🧠🏆",
+    doneLine: "Saare words solve ho gaye! 🧠🏆",
     nextButton: "Aage chalo ➡️",
   },
   cakeDecor: {
