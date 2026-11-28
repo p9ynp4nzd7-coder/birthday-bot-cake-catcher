@@ -593,7 +593,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   },
   truthDare: {
     title: "TRUTH OR DARE  🎲",
-    hint: "Ek card chuno: Sach ya Himmat. Dhoka mana hai 😤",
+    hint: "Ek card chuno: TRUTH or DARE. Dhoka mana hai 😤",
     truths: ["Sabse ajeeb cheez jo tumne 3 baje raat ko Google ki?", "Last time kab bina wajah hasi aayi thi?", "Tumhara sabse bekaar talent kya hai?", "Kaunsa gaana chupke se repeat pe sunte ho?", "Sabse bada jhooth jo bachpan mein bola?"],
     dares: ["10 second tak murga dance karo 🐓", "Apni best billi wali awaaz nikalo 🐱", "Agle message mein sirf emojis bhejo 😜", "5 second tak bina hase ek seedha chehra banao 😐", "Kisi ko voice note mein 'Happy Birthday to me' gaa ke bhejo 🎤"],
     nextButton: "Aage chalo ➡️",
