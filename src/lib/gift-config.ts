@@ -512,7 +512,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
       "Main sabse zyada kis Game ko khela hoon? | *LEAGUE OF LEGENDS  | FREEFIRE | PLAYER UNKNOWN BATTLEGROUND ",
       "Hum pehli baar kahan mile the? | *TUISION | UNIVERSITY | SCHOOL",
       "Hamari sabse mast trip kaunsi thi? | *NEPAL | RAJGEER | PATNA",
-      "[Hamara inside joke kya hai?] | *[Sahi joke] | [Galat 1] | [Galat 2]",
+      "Hamara pehla gift kya tha aapke liye? | *Hairpin | Wristchain | Keychain",
     ],
     rightLines: ["Sahi! Dosti certified ✅", "Waah, CBI se zyada jaankari hai 🕵️", "Ekdum sahi! Yaaddasht tez hai 🧠"],
     wrongLines: ["Galat! Dosti review pe hai 📝", "Arre! Itne saal mein bhi nahi pata? 😤", "Nope. Ek samosa penalty 🥟"],
