@@ -553,7 +553,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     nextButton: "Aage chalo ➡️",
   },
   scramble: {
-    title: "Ulta Pulta Shabd 🔀",
+    title: "Ulta Pulta WORDS 🔀",
     hint: "Akshar gadbad ho gaye! Sahi order mein tap karke word banao.",
     words: ["SAMOSA | Chai ka best friend 🥟", "CANDLE | Isse phoonk maarte hain 🕯️", "BALLOON | Hawa se bhara, phoot-ne ko taiyaar 🎈", "BILLI | Meow karti hai 🐱", "PARTY | Aaj iske bina nahi chalega 🥳"],
     rightLines: ["Sahi! Dimaag ki batti jal gayi 💡", "Waah! Dictionary ho kya? 📖", "Ekdum perfect 🎯"],
