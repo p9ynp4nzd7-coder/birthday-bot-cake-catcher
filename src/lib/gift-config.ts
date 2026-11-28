@@ -511,7 +511,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
       "Mera favourite khaana kya hai? | *Kobi ka sabji | Karela ka sabji | BAIGAN ka Sabji",
       "Main sabse zyada kis Game ko khela hoon? | *LEAGUE OF LEGENDS  | FREEFIRE | PLAYER UNKNOWN BATTLEGROUND ",
       "Hum pehli baar kahan mile the? | *TUISION | UNIVERSITY | SCHOOL",
-      "[Hamari sabse pagal trip kaunsi thi?] | *[Sahi trip] | [Galat 1] | [Galat 2]",
+      "Hamari sabse mast trip kaunsi thi? | *NEPAL | RAJGEER | PATNA",
       "[Hamara inside joke kya hai?] | *[Sahi joke] | [Galat 1] | [Galat 2]",
     ],
     rightLines: ["Sahi! Dosti certified ✅", "Waah, CBI se zyada jaankari hai 🕵️", "Ekdum sahi! Yaaddasht tez hai 🧠"],
