@@ -652,8 +652,8 @@ export function TruthDare({ c, onNext }: { c: GiftConfig; onNext: () => void }) 
     <Screen id="truthDare.title" title={t.title} c={c} bg="bg-pop">
       <p className="font-semibold text-paper">{fill(t.hint, c)}</p>
       <div className="grid grid-cols-2 gap-3">
-        <button className="btn-goofy bg-sun py-6 text-xl" onClick={() => draw("Sach")}>🤔 Sach</button>
-        <button className="btn-goofy bg-accent-fun py-6 text-xl text-paper" onClick={() => draw("Himmat")}>😈 Himmat</button>
+        <button className="btn-goofy bg-sun py-6 text-xl" onClick={() => draw("Sach")}>🤔 TRUTH</button>
+        <button className="btn-goofy bg-accent-fun py-6 text-xl text-paper" onClick={() => draw("Himmat")}>😈 DARE</button>
       </div>
       <div className="flex min-h-[12rem] items-center justify-center">
         {card ? (
