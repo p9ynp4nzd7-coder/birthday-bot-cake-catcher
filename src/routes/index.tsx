@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { getGift } from "@/lib/gift.functions";
 import { mergeConfig } from "@/lib/gift-config";
 import { Experience } from "@/components/gift/Experience";
+import { Prelude } from "@/components/gift/Prelude";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,9 +29,15 @@ export const Route = createFileRoute("/")({
 function Index() {
   const g = Route.useLoaderData();
   const c = mergeConfig(JSON.parse(g.json));
+  const [showPrelude, setShowPrelude] = useState(!g.preludeSeen);
+  const finishPrelude = () => {
+    document.cookie = "birthday-prelude-complete=1; Path=/; SameSite=Lax";
+    setShowPrelude(false);
+  };
   return (
     <>
       <Experience c={c} />
+      {showPrelude && <Prelude c={c} onComplete={finishPrelude} />}
       {!g.hasPassword && (
         <Link to="/edit" className="fixed bottom-3 right-3 z-50 rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper shadow-lg">
           ✏️ Customize Gift

@@ -6,6 +6,47 @@ export type Difficulty = "easy" | "normal" | "hard" | "custom";
 export type GiftConfig = {
   name: string;
   nickname: string;
+  prelude: {
+    title: string;
+    intro: string;
+    question: string;
+    yesButton: string;
+    noButton: string;
+    noReply: string;
+    noConfirmButton: string;
+    skipButton: string;
+    balloonTitle: string;
+    balloonHint: string;
+    balloonMessages: string[];
+    balloonButton: string;
+    balloonNext: string;
+    cakeTitle: string;
+    cakeHint: string;
+    cakeButton: string;
+    cakeDone: string;
+    cakeNext: string;
+    bouquetTitle: string;
+    bouquetMessages: string[];
+    bouquetNext: string;
+    memoriesTitle: string;
+    memoriesHint: string;
+    photos: string[];
+    photoCaptions: string[];
+    photoPlaceholder: string;
+    memoriesNext: string;
+    letterTitle: string;
+    letterBody: string;
+    letterButton: string;
+    letterNext: string;
+    finalTitle: string;
+    finalBody: string;
+    revealButton: string;
+    videoLabel: string;
+    videoPlaceholder: string;
+    enterButton: string;
+    finalButton: string;
+    video: string;
+  };
   theme: {
     pop: string; // buttons / main
     sun: string; // yellow accent
@@ -249,6 +290,57 @@ export const layoutOf = (c: GiftConfig, id: string): LayoutItem => ({ ...LAYOUT_
 export const DEFAULT_CONFIG: GiftConfig = {
   name: "[Uska Naam]",
   nickname: "[Nickname]",
+  prelude: {
+    title: "Birthday protocol: {name} has arrived! 🎉",
+    intro: "Teddy security team ne entry approve kar di. Cake department bhi ready hai. Ab batao…",
+    question: "Birthday ka chhota sa welcome mission shuru karein?",
+    yesButton: "Haan, chalo! 🎂",
+    noButton: "Nahi, main bas dekh rahi hoon 🙃",
+    noReply: "Nahi button daba diya… par curiosity ka button kahan hai? 😏",
+    noConfirmButton: "Theek hai, dikhao phir 😅",
+    skipButton: "Intro skip karo",
+    balloonTitle: "Chaar balloons. Chaar chances. 🎈",
+    balloonHint: "Har balloon ko pop karke andar ka birthday message dekho.",
+    balloonMessages: [
+      "Wish accepted: aaj extra cake allowed. 🍰",
+      "Birthday update: kaam kal se. 📅",
+      "Achievement unlocked: aaj ki VIP guest. 🏅",
+      "Robot ka message: party mode ON. 🤖",
+    ],
+    balloonButton: "Balloon {count} pop karo",
+    balloonNext: "Cake counter pe chalo ➡️",
+    cakeTitle: "Candle ko ek dramatic exit do 🎂",
+    cakeHint: "Button dabao aur candle bujhao. Wish ko confidential rakho.",
+    cakeButton: "Phook maaro! 💨",
+    cakeDone: "Wish register ho gayi. Processing time: 3–5 working days. 📨",
+    cakeNext: "Flower department kholo ➡️",
+    bouquetTitle: "Dosti ka flower delivery 🌼",
+    bouquetMessages: [
+      "Age update complete. System restart optional. 🔄",
+      "Aaj ka main task: cake ki safety. 🎂",
+      "Official notice: birthday guest ko VIP treatment milega. 🏅",
+      "Confetti budget approved. Finance team ko mat batana. 🎊",
+    ],
+    bouquetNext: "Photo evidence dekho ➡️",
+    memoriesTitle: "Photo evidence room 📸",
+    memoriesHint: "Yahan apni photos aur captions Customize Gift mein add kar sakte ho.",
+    photos: [],
+    photoCaptions: ["[Photo 1 caption]", "[Photo 2 caption]", "[Photo 3 caption]", "[Photo 4 caption]"],
+    photoPlaceholder: "Photo yahan add hogi",
+    memoriesNext: "Ek note kholte hain ➡️",
+    letterTitle: "Ek chhota sa birthday note ✉️",
+    letterBody: "Birthday ke din extra cake, zero kaam aur saare notifications ignore karna allowed hai. Baaki rules kal se. 🥳",
+    letterButton: "Envelope kholo ✉️",
+    letterNext: "Final surprise dekho ➡️",
+    finalTitle: "Final surprise, {name}! 🎉",
+    finalBody: "Teddy team ne mission complete kar diya. Ab asli birthday chaos tumhara intezaar kar raha hai.",
+    revealButton: "Surprise reveal karo 🎁",
+    videoLabel: "Reaction video",
+    videoPlaceholder: "Apna portrait reaction video Customize Gift mein upload karo.",
+    enterButton: "Birthday chaos ke liye ready?",
+    finalButton: "Haan, asli gift kholo ➡️",
+    video: "",
+  },
   theme: {
     pop: "#2f6bff",
     sun: "#ffc93c",
