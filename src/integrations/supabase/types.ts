@@ -16,19 +16,20 @@ export type Database = {
     Tables: {
       gifts: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           key_hash: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id: string
           key_hash?: string | null
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           key_hash?: string | null
           updated_at?: string
