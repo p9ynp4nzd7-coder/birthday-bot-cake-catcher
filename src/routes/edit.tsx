@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { checkPassword, getGift, saveGift, uploadPhoto } from "@/lib/gift.functions";
+import { checkPassword, createPreludeVideoUpload, getGift, isAllowedPreludeVideo, saveGift, uploadPhoto } from "@/lib/gift.functions";
 import { DEFAULT_CONFIG, MOVABLES, STAGE_ORDER, layoutOf, mergeConfig, type BoxAnim, type GiftConfig, type LayoutItem, type StageId, type Surprise } from "@/lib/gift-config";
 import { Experience } from "@/components/gift/Experience";
+import { Prelude } from "@/components/gift/Prelude";
 import { EditContext } from "@/components/gift/fx";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/edit")({
   head: () => ({
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/edit")({
 });
 
 type Stage = StageId;
-type Field = { path: string; label: string; kind?: "text" | "long" | "color" | "number" | "select" | "bool" | "list" | "date" | "photo" | "photos"; options?: string[]; min?: number; max?: number; maxPhotos?: number };
+type Field = { path: string; label: string; kind?: "text" | "long" | "color" | "number" | "select" | "bool" | "list" | "date" | "photo" | "photos" | "video"; options?: string[]; min?: number; max?: number; maxPhotos?: number };
 
 const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] = [
   {
@@ -57,6 +59,50 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "showTruthDare", label: "Show truth or dare", kind: "bool" },
       { path: "showMeter", label: "Show the friendship meter", kind: "bool" },
       { path: "showVault", label: "Show the memory locker", kind: "bool" },
+    ],
+  },
+  {
+    id: "prelude", title: "Intro & Media", stage: "opening",
+    fields: [
+      { path: "prelude.title", label: "Welcome heading" },
+      { path: "prelude.intro", label: "Welcome message", kind: "long" },
+      { path: "prelude.question", label: "Yes / no question", kind: "long" },
+      { path: "prelude.yesButton", label: "Yes button" },
+      { path: "prelude.noButton", label: "No button" },
+      { path: "prelude.noReply", label: "No-button reaction" },
+      { path: "prelude.noConfirmButton", label: "Follow-up button" },
+      { path: "prelude.skipButton", label: "Skip button" },
+      { path: "prelude.balloonTitle", label: "Balloon screen title" },
+      { path: "prelude.balloonHint", label: "Balloon instructions", kind: "long" },
+      { path: "prelude.balloonMessages", label: "Four balloon messages (one per line)", kind: "list" },
+      { path: "prelude.balloonButton", label: "Balloon button ({count} becomes its number)" },
+      { path: "prelude.balloonNext", label: "Continue to cake" },
+      { path: "prelude.cakeTitle", label: "Cake screen title" },
+      { path: "prelude.cakeHint", label: "Candle instructions", kind: "long" },
+      { path: "prelude.cakeButton", label: "Blow-out button" },
+      { path: "prelude.cakeDone", label: "After blowing out the candle" },
+      { path: "prelude.cakeNext", label: "Continue to flowers" },
+      { path: "prelude.bouquetTitle", label: "Flower screen title" },
+      { path: "prelude.bouquetMessages", label: "Floating messages (one per line)", kind: "list" },
+      { path: "prelude.bouquetNext", label: "Continue to photos" },
+      { path: "prelude.memoriesTitle", label: "Photo memories title" },
+      { path: "prelude.memoriesHint", label: "Photo memories note", kind: "long" },
+      { path: "prelude.photos", label: "Four individual photo slots", kind: "photos", maxPhotos: 4 },
+      { path: "prelude.photoCaptions", label: "Captions in photo order (one per line)", kind: "list" },
+      { path: "prelude.photoPlaceholder", label: "Missing-photo placeholder" },
+      { path: "prelude.memoriesNext", label: "Continue to letter" },
+      { path: "prelude.letterTitle", label: "Letter title" },
+      { path: "prelude.letterBody", label: "Personal letter", kind: "long" },
+      { path: "prelude.letterButton", label: "Open-envelope button" },
+      { path: "prelude.letterNext", label: "Continue to final reveal" },
+      { path: "prelude.finalTitle", label: "Final reveal title" },
+      { path: "prelude.finalBody", label: "Final reveal message", kind: "long" },
+      { path: "prelude.revealButton", label: "Reveal button" },
+      { path: "prelude.videoLabel", label: "Reaction video label" },
+      { path: "prelude.videoPlaceholder", label: "Missing-video placeholder", kind: "long" },
+      { path: "prelude.video", label: "Portrait reaction video (MP4 or WebM, up to 50 MB)", kind: "video" },
+      { path: "prelude.enterButton", label: "Line above the existing gift" },
+      { path: "prelude.finalButton", label: "Enter-existing-gift button" },
     ],
   },
   {
@@ -421,6 +467,7 @@ function Editor() {
   const [section, setSection] = useState("basics");
   const [previewStage, setPreviewStage] = useState<Stage>("opening");
   const [fullPreview, setFullPreview] = useState(false);
+  const [fullPreviewPrelude, setFullPreviewPrelude] = useState(true);
   const [mode, setMode] = useState<"play" | "arrange">("play");
   const [selected, setSelected] = useState<string | null>(null);
   const [snap, setSnap] = useState(false);
@@ -486,7 +533,9 @@ function Editor() {
   if (fullPreview) {
     return (
       <div>
-        <Experience c={cfg} />
+        {fullPreviewPrelude
+          ? <Prelude c={cfg} onComplete={() => setFullPreviewPrelude(false)} />
+          : <Experience c={cfg} />}
         <button className="fixed bottom-3 left-3 z-[60] rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper shadow-lg" onClick={() => setFullPreview(false)}>
           ← Back to editor
         </button>
@@ -506,7 +555,7 @@ function Editor() {
           </span>
           <button className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-40" disabled={!past.length} onClick={undo}>↶ Undo</button>
           <button className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-40" disabled={!future.length} onClick={redo}>↷ Redo</button>
-          <button className="rounded-md border px-3 py-1.5 text-sm" onClick={() => setFullPreview(true)}>▶ Preview Gift</button>
+          <button className="rounded-md border px-3 py-1.5 text-sm" onClick={() => { setFullPreviewPrelude(true); setFullPreview(true); }}>▶ Preview Gift</button>
           <button className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-40" disabled={!dirty} onClick={cancel}>Cancel</button>
           <button className="rounded-md border px-3 py-1.5 text-sm text-destructive" onClick={reset}>Reset to Default</button>
           <button className="rounded-md bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground disabled:opacity-50" disabled={status.kind === "saving"} onClick={save}>
@@ -550,7 +599,7 @@ function Editor() {
             </select>
           </div>
           <div
-            className="mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.5rem] border-[10px] border-foreground bg-background"
+            className="relative mx-auto h-[720px] w-[360px] max-w-full overflow-y-auto rounded-[2.5rem] border-[10px] border-foreground bg-background"
             style={{ transform: "translateZ(0)", ["--screen-h" as string]: "700px" }}
             onClickCapture={(e) => { if (mode === "arrange") { e.preventDefault(); e.stopPropagation(); } }}
           >
@@ -558,6 +607,8 @@ function Editor() {
               <EditContext.Provider value={{ selected, select: setSelected, snap, commit: (id, p) => update({ ...cfg, layout: { ...cfg.layout, [id]: { ...layoutOf(cfg, id), ...p } } }) }}>
                 <Experience key={"a" + previewStage} c={cfg} startAt={previewStage} editing />
               </EditContext.Provider>
+            ) : section === "prelude" ? (
+              <Prelude key="prelude-preview" c={cfg} onComplete={() => {}} embedded />
             ) : (
               <Experience key={previewStage} c={cfg} startAt={previewStage} editing />
             )}
@@ -595,6 +646,7 @@ function FieldInput({ f, value, password, onChange }: { f: Field; value: unknown
         : f.kind === "color" ? <input type="color" className="h-10 w-20 rounded border" value={String(value)} onChange={(e) => onChange(e.target.value)} />
         : f.kind === "date" ? <input type="date" className={base} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />
         : f.kind === "photo" || f.kind === "photos" ? <PhotoField f={f} value={value} password={password} onChange={onChange} />
+        : f.kind === "video" ? <VideoField value={value} password={password} onChange={onChange} />
         : f.kind === "number" ? <NumberInput f={f} value={Number(value)} onChange={onChange} />
         : f.kind === "bool" ? <input type="checkbox" className="h-5 w-5" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
         : f.kind === "select" ? <select className={base} value={String(value)} onChange={(e) => onChange(e.target.value)}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
@@ -670,6 +722,55 @@ function PhotoField({ f, value, password, onChange }: { f: Field; value: unknown
         </div>
       )}
       {busy && <p className="text-sm font-semibold">Uploading photo…</p>}
+      {message && <p role="status" className="text-sm font-semibold text-muted-foreground">{message}</p>}
+    </div>
+  );
+}
+
+function VideoField({ value, password, onChange }: { value: unknown; password: string; onChange: (v: unknown) => void }) {
+  const url = typeof value === "string" ? value : "";
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const upload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    if (password.length < 4) {
+      setMessage("Enter your creator password above first (at least 4 characters).");
+      return;
+    }
+    if (!isAllowedPreludeVideo(file.type, file.size)) {
+      setMessage("Choose an MP4 or WebM video up to 50 MB.");
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+    try {
+      const signed = await createPreludeVideoUpload({ data: { password, contentType: file.type, size: file.size } });
+      const { error } = await supabase.storage.from("gift-photos").uploadToSignedUrl(signed.path, signed.token, file, { contentType: file.type });
+      if (error) throw error;
+      onChange(signed.url);
+      setMessage("Video uploaded. Save changes to keep it.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Video upload failed. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <input type="file" accept="video/mp4,video/webm" disabled={busy} onChange={upload} className="block w-full text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-2 file:font-semibold disabled:opacity-50" />
+      <p className="text-xs text-muted-foreground">MP4 or WebM, portrait format recommended, up to 50 MB. Enter the creator password above.</p>
+      {url && (
+        <div className="max-w-[13rem] space-y-2">
+          <video controls playsInline preload="metadata" src={url} className="aspect-[9/16] max-h-80 w-auto max-w-full rounded-md border bg-muted object-contain" />
+          <button type="button" className="rounded-md border px-2 py-1 text-sm" onClick={() => onChange("")}>Remove video</button>
+        </div>
+      )}
+      {busy && <p className="text-sm font-semibold">Uploading video…</p>}
       {message && <p role="status" className="text-sm font-semibold text-muted-foreground">{message}</p>}
     </div>
   );
