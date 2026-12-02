@@ -239,6 +239,8 @@
 /* mini-games: whack peek, memory flip cards, stacker falling pieces */
 @keyframes peek { from { transform: translateY(110%) } to { transform: translateY(0) } }
 @keyframes piece-fall { to { transform: translateY(260px) rotate(25deg); opacity: 0 } }
+.envelope-open { transform-origin: center; animation: envelope-open 0.65s ease-out both; }
+@keyframes envelope-open { 0% { transform: rotateX(0) } 60% { transform: rotateX(145deg) } 100% { transform: rotateX(180deg) } }
 .anim-peek { animation: peek 0.18s ease-out both; }
 .anim-piece-fall { animation: piece-fall 0.9s ease-in forwards; }
 .card-3d { perspective: 600px; }
@@ -248,5 +250,6 @@
 .card-back { transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) {
   .anim-peek, .anim-piece-fall { animation: none; }
+  .envelope-open { animation: none; }
   .card-inner { transition: none; }
 }

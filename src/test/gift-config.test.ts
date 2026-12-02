@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG, STAGE_ORDER, mergeConfig, visibleStages } from "@/lib/gift-config";
-import { isPhotoUploadPasswordValid } from "@/lib/gift.functions";
+import { isAllowedPreludeVideo, isPhotoUploadPasswordValid } from "@/lib/gift.functions";
 
 describe("mergeConfig", () => {
   it("keeps the creator's saved text when upgrading", () => {
@@ -18,6 +18,14 @@ describe("mergeConfig", () => {
 
   it("replaces old difficulty names with normal", () => {
     expect(mergeConfig({ game: { difficulty: "aasaan" } }).game.difficulty).toBe("normal");
+  });
+
+  it("keeps four balloon messages and four editable photo captions in the intro", () => {
+    const c = mergeConfig({ prelude: { title: "Welcome, {name}" } });
+    expect(c.prelude.balloonMessages).toHaveLength(4);
+    expect(c.prelude.photoCaptions).toHaveLength(4);
+    expect(c.prelude.photos).toEqual([]);
+    expect(c.prelude.title).toBe("Welcome, {name}");
   });
 });
 
@@ -66,5 +74,12 @@ describe("photo upload access", () => {
     expect(isPhotoUploadPasswordValid(undefined, "hash")).toBe(false);
     expect(isPhotoUploadPasswordValid("saved-hash", "wrong-hash")).toBe(false);
     expect(isPhotoUploadPasswordValid("saved-hash", "saved-hash")).toBe(true);
+  });
+
+  it("only accepts MP4 or WebM intro videos up to 50 MB", () => {
+    expect(isAllowedPreludeVideo("video/mp4", 50 * 1024 * 1024)).toBe(true);
+    expect(isAllowedPreludeVideo("video/webm", 1024)).toBe(true);
+    expect(isAllowedPreludeVideo("video/quicktime", 1024)).toBe(false);
+    expect(isAllowedPreludeVideo("video/mp4", 50 * 1024 * 1024 + 1)).toBe(false);
   });
 });

@@ -12,3 +12,6 @@
 - [x] 3 more real mini-games (Karela Maaro, Jodi Milao, Cake Tower) + more jokes/lines, auto Level badge
 - [ ] Creator fills in real name, nickname, sign-off and personal note (waiting on creator)
 - [x] Big games pack: know-me quiz (+memory questions), guess the tune, photo jigsaw, photo card match, word search, scrambled words, cake decorating, scratch card, treasure hunt, truth/dare cards, dosti meter (non-romantic), unlock-memories vault, countdown on first page, birthday song on finale, photo uploads in editor
+- [x] Add an interactive birthday prelude before the existing recipient flow: welcome, four poppable balloons, candle blow-out, friendly flower messages, photo memories, envelope letter and final reveal
+- [x] Add editable intro copy, four private photo slots with captions, portrait reaction-video upload and polished missing-media placeholders
+- [x] Preserve the original gift after intro completion or skip and remember completion for the browser session

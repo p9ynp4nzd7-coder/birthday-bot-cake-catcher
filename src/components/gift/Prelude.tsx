@@ -22,7 +22,7 @@ export function Prelude({ c, onComplete, embedded = false }: PreludeProps) {
     : "fixed inset-0 z-[80] h-dvh min-h-dvh";
 
   return (
-    <div className={`${surfaceClass} flex justify-center overflow-hidden bg-ink/30`}>
+    <div className={`${surfaceClass} flex justify-center overflow-hidden bg-paper`}>
       <main className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-paper bg-dots text-ink shadow-xl">
         <button
           className="btn-mini absolute right-4 top-4 z-20 bg-paper"
@@ -32,7 +32,7 @@ export function Prelude({ c, onComplete, embedded = false }: PreludeProps) {
           {fill(p.skipButton, c)}
         </button>
 
-        <div className="flex min-h-full flex-1 flex-col items-center justify-center gap-5 px-5 pb-8 pt-16 text-center">
+        <div className="flex min-h-full flex-1 flex-col items-center justify-start gap-5 px-5 pb-8 pt-16 text-center">
           {scene === "welcome" && (
             <section key="welcome" className="anim-stage flex w-full flex-col items-center gap-5">
               <div className="flex items-end justify-center gap-3 text-6xl" aria-hidden="true">
@@ -82,7 +82,6 @@ export function Prelude({ c, onComplete, embedded = false }: PreludeProps) {
                   );
                 })}
               </div>
-              {allPopped && <p className="anim-pop font-black">{fill(p.balloonMessages[3] ?? "", c)}</p>}
               <button className="btn-goofy w-full bg-pop text-lg text-paper" disabled={!allPopped} onClick={() => setScene("cake")} type="button">
                 {fill(p.balloonNext, c)}
               </button>
@@ -162,12 +161,10 @@ export function Prelude({ c, onComplete, embedded = false }: PreludeProps) {
           {scene === "letter" && (
             <section key="letter" className="anim-stage flex w-full flex-col items-center gap-5">
               <h1 className="font-display text-3xl font-black">{fill(p.letterTitle, c)}</h1>
-              {!letterOpen ? (
-                <button className="envelope-open sticker grid aspect-[4/3] w-full place-items-center bg-sun text-8xl" onClick={() => setLetterOpen(true)} type="button">
-                  <span aria-hidden="true">✉️</span>
-                  <span className="sr-only">{fill(p.letterButton, c)}</span>
-                </button>
-              ) : (
+              <div className={`sticker grid aspect-[4/3] w-full place-items-center text-8xl ${letterOpen ? "envelope-open bg-accent-fun" : "bg-sun"}`} aria-hidden="true">
+                {letterOpen ? "📨" : "✉️"}
+              </div>
+              {letterOpen && (
                 <div className="anim-pop sticker w-full bg-paper p-5 text-left">
                   <div className="mb-3 text-center text-5xl" aria-hidden="true">📜</div>
                   <p className="whitespace-pre-line text-lg font-semibold leading-relaxed">{fill(p.letterBody, c)}</p>
