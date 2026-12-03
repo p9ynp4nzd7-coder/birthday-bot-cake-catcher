@@ -15,3 +15,4 @@
 - [x] Add an interactive birthday prelude before the existing recipient flow: welcome, four poppable balloons, candle blow-out, friendly flower messages, photo memories, envelope letter and final reveal
 - [x] Add editable intro copy, four private photo slots with captions, portrait reaction-video upload and polished missing-media placeholders
 - [x] Preserve the original gift after intro completion or skip and remember completion for the browser session
+- [ ] Rework the intro to end after welcome and blend the remaining birthday surprises into the existing experience without forcing a wizard
