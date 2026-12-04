@@ -15,37 +15,6 @@ export type GiftConfig = {
     noReply: string;
     noConfirmButton: string;
     skipButton: string;
-    balloonTitle: string;
-    balloonHint: string;
-    balloonMessages: string[];
-    balloonButton: string;
-    balloonNext: string;
-    cakeTitle: string;
-    cakeHint: string;
-    cakeButton: string;
-    cakeDone: string;
-    cakeNext: string;
-    bouquetTitle: string;
-    bouquetMessages: string[];
-    bouquetNext: string;
-    memoriesTitle: string;
-    memoriesHint: string;
-    photos: string[];
-    photoCaptions: string[];
-    photoPlaceholder: string;
-    memoriesNext: string;
-    letterTitle: string;
-    letterBody: string;
-    letterButton: string;
-    letterNext: string;
-    finalTitle: string;
-    finalBody: string;
-    revealButton: string;
-    videoLabel: string;
-    videoPlaceholder: string;
-    enterButton: string;
-    finalButton: string;
-    video: string;
   };
   theme: {
     pop: string; // buttons / main
@@ -128,7 +97,7 @@ export type GiftConfig = {
     verdict: string;
     nextButton: string;
   };
-  surprisesIntro: { title: string; hint: string; nextButton: string; lockedHint: string; allOpened: string };
+  surprisesIntro: { title: string; hint: string; nextButton: string; lockedHint: string; allOpened: string; flowerTitle: string; flowerMessages: string[]; flowerButton: string; flowerCloseButton: string };
   surprises: Surprise[];
   finale: {
     preTitle: string;
@@ -143,6 +112,13 @@ export type GiftConfig = {
     jokes: string[];
     secretButton: string;
     secretMessage: string;
+    letterTitle: string;
+    letterBody: string;
+    letterButton: string;
+    letterCloseButton: string;
+    reactionVideoLabel: string;
+    reactionVideoPlaceholder: string;
+    reactionVideo: string;
     replayButton: string;
     songButton: string;
   };
@@ -195,7 +171,7 @@ export type GiftConfig = {
   treasure: { title: string; intro: string; clues: string[]; checkButton: string; wrongLine: string; finalTitle: string; finalMessage: string; nextButton: string };
   truthDare: { title: string; hint: string; truths: string[]; dares: string[]; nextButton: string };
   meter: { title: string; intro: string; nameA: string; nameB: string; button: string; steps: string[]; result: string; nextButton: string };
-  vault: { title: string; hint: string; photos: string[]; captions: string[]; lockedLine: string; nextButton: string };
+  vault: { title: string; hint: string; photos: string[]; captions: string[]; photoPlaceholder: string; lockedLine: string; nextButton: string };
   showKnowMe: boolean;
   showSongs: boolean;
   showJigsaw: boolean;
@@ -299,47 +275,6 @@ export const DEFAULT_CONFIG: GiftConfig = {
     noReply: "Nahi button daba diya… par curiosity ka button kahan hai? 😏",
     noConfirmButton: "Theek hai, dikhao phir 😅",
     skipButton: "Intro skip karo",
-    balloonTitle: "Chaar balloons. Chaar chances. 🎈",
-    balloonHint: "Har balloon ko pop karke andar ka birthday message dekho.",
-    balloonMessages: [
-      "Wish accepted: aaj extra cake allowed. 🍰",
-      "Birthday update: kaam kal se. 📅",
-      "Achievement unlocked: aaj ki VIP guest. 🏅",
-      "Robot ka message: party mode ON. 🤖",
-    ],
-    balloonButton: "Balloon {count} pop karo",
-    balloonNext: "Cake counter pe chalo ➡️",
-    cakeTitle: "Candle ko ek dramatic exit do 🎂",
-    cakeHint: "Button dabao aur candle bujhao. Wish ko confidential rakho.",
-    cakeButton: "Phook maaro! 💨",
-    cakeDone: "Wish register ho gayi. Processing time: 3–5 working days. 📨",
-    cakeNext: "Flower department kholo ➡️",
-    bouquetTitle: "Dosti ka flower delivery 🌼",
-    bouquetMessages: [
-      "Age update complete. System restart optional. 🔄",
-      "Aaj ka main task: cake ki safety. 🎂",
-      "Official notice: birthday guest ko VIP treatment milega. 🏅",
-      "Confetti budget approved. Finance team ko mat batana. 🎊",
-    ],
-    bouquetNext: "Photo evidence dekho ➡️",
-    memoriesTitle: "Photo evidence room 📸",
-    memoriesHint: "Yahan apni photos aur captions Customize Gift mein add kar sakte ho.",
-    photos: [],
-    photoCaptions: ["[Photo 1 caption]", "[Photo 2 caption]", "[Photo 3 caption]", "[Photo 4 caption]"],
-    photoPlaceholder: "Photo yahan add hogi",
-    memoriesNext: "Ek note kholte hain ➡️",
-    letterTitle: "Ek chhota sa birthday note ✉️",
-    letterBody: "Birthday ke din extra cake, zero kaam aur saare notifications ignore karna allowed hai. Baaki rules kal se. 🥳",
-    letterButton: "Envelope kholo ✉️",
-    letterNext: "Final surprise dekho ➡️",
-    finalTitle: "Final surprise, {name}! 🎉",
-    finalBody: "Teddy team ne mission complete kar diya. Ab asli birthday chaos tumhara intezaar kar raha hai.",
-    revealButton: "Surprise reveal karo 🎁",
-    videoLabel: "Reaction video",
-    videoPlaceholder: "Apna portrait reaction video Customize Gift mein upload karo.",
-    enterButton: "Birthday chaos ke liye ready?",
-    finalButton: "Haan, asli gift kholo ➡️",
-    video: "",
   },
   theme: {
     pop: "#2f6bff",
@@ -451,6 +386,15 @@ export const DEFAULT_CONFIG: GiftConfig = {
     nextButton: "Final reveal 🎉",
     lockedHint: "Ek dabba toh kholo kam se kam 🥺",
     allOpened: "Saare dabbe khul gaye! Achievement: Professional Unboxer 📦🏆",
+    flowerTitle: "Dosti ka flower delivery 🌼",
+    flowerMessages: [
+      "Age update complete. System restart optional. 🔄",
+      "Aaj ka main task: cake ki safety. 🎂",
+      "Official notice: birthday guest ko VIP treatment milega. 🏅",
+      "Confetti budget approved. Finance team ko mat batana. 🎊",
+    ],
+    flowerButton: "Ek flower delivery bhi kholo 🌼",
+    flowerCloseButton: "Flower delivery band karo",
   },
   surprises: [
     { id: "s1", emoji: "🎁", label: "Dabba 1", message: "Achievement unlocked: Birthday Legend 🏅", visible: true, anim: "pop" },
@@ -491,6 +435,13 @@ export const DEFAULT_CONFIG: GiftConfig = {
     ],
     secretButton: "🤫 Secret message",
     secretMessage: "[Optional: yahan ek dosti wala secret message likho. Khaali chhodo toh button nahi dikhega.]",
+    letterTitle: "Ek chhota sa birthday note ✉️",
+    letterBody: "Birthday ke din extra cake, zero kaam aur saare notifications ignore karna allowed hai. Baaki rules kal se. 🥳",
+    letterButton: "Birthday note kholo ✉️",
+    letterCloseButton: "Note band karo",
+    reactionVideoLabel: "Reaction video",
+    reactionVideoPlaceholder: "Apna portrait reaction video Customize Gift mein upload karo.",
+    reactionVideo: "",
     replayButton: "Shuru se dekho 🔁",
     songButton: "🎵 Birthday song bajao",
   },
@@ -513,7 +464,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   balloons: {
     title: "Balloon Bhaukaal 🎈",
     hint: "Saare balloons phodo! Har balloon mein kuch na kuch hai. Kuch mein... dhamaka 💣",
-    count: 9,
+    count: 4,
     messages: [
       "Pop! Tumhe mila: 1 free nap coupon 😴",
       "Pop! Ye balloon khaali tha. Bilkul tumhare Monday ki tarah.",
@@ -705,6 +656,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
     hint: "Har level paar karne pe ek photo unlock hui hai. Tap karke dekho!",
     photos: [],
     captions: ["[Photo 1 ke saath ek funny line]", "[Photo 2 ki kahani]", "[Photo 3 — wo din yaad hai?]", "[Photo 4]"],
+    photoPlaceholder: "Apni photo Customize Gift mein add karo",
     lockedLine: "🔒 Ye abhi locked hai. Aur levels khelo!",
     nextButton: "Final reveal 🎉",
   },
