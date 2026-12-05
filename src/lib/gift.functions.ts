@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 
 const GIFT_ID = "main";
-const MAX_PRELUDE_VIDEO_BYTES = 50 * 1024 * 1024;
+const MAX_BIRTHDAY_VIDEO_BYTES = 50 * 1024 * 1024;
 
 async function hash(text: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bday-gift:" + text));
@@ -13,8 +13,8 @@ export function isPhotoUploadPasswordValid(storedHash: string | null | undefined
   return !!storedHash && storedHash === providedHash;
 }
 
-export function isAllowedPreludeVideo(contentType: string, size: number) {
-  return (contentType === "video/mp4" || contentType === "video/webm") && Number.isInteger(size) && size > 0 && size <= MAX_PRELUDE_VIDEO_BYTES;
+export function isAllowedBirthdayVideo(contentType: string, size: number) {
+  return (contentType === "video/mp4" || contentType === "video/webm") && Number.isInteger(size) && size > 0 && size <= MAX_BIRTHDAY_VIDEO_BYTES;
 }
 
 export const getGift = createServerFn({ method: "GET" }).handler(async () => {
@@ -61,17 +61,17 @@ export const saveGift = createServerFn({ method: "POST" })
     return { ok: true, savedAt: new Date().toISOString() };
   });
 
-export const createPreludeVideoUpload = createServerFn({ method: "POST" })
+export const createBirthdayVideoUpload = createServerFn({ method: "POST" })
   .inputValidator((input: { password: string; contentType: string; size: number }) => {
     if (!input || typeof input.password !== "string" || input.password.length < 4) throw new Error("Set your creator password first (min 4 characters).");
-    if (!isAllowedPreludeVideo(input.contentType, input.size)) throw new Error("Choose an MP4 or WebM video up to 50 MB.");
+    if (!isAllowedBirthdayVideo(input.contentType, input.size)) throw new Error("Choose an MP4 or WebM video up to 50 MB.");
     return input;
   })
   .handler(async ({ data: input }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error: readErr } = await supabaseAdmin.from("gifts").select("key_hash").eq("id", GIFT_ID).maybeSingle();
     if (readErr) throw new Error("Could not reach the server. Try again.");
-    if (!row?.key_hash) throw new Error("Save your creator password before uploading videos.");
+    if (!row?.key_hash) throw new Error("Save your creator password before uploading the reaction video.");
     if (!isPhotoUploadPasswordValid(row.key_hash, await hash(input.password))) throw new Error("Wrong creator password.");
     const ext = input.contentType === "video/webm" ? "webm" : "mp4";
     const path = `${crypto.randomUUID()}.${ext}`;

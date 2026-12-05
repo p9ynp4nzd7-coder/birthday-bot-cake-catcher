@@ -413,6 +413,7 @@ function Surprises({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
   const [opening, setOpening] = useState<string | null>(null);
   const [active, setActive] = useState<Surprise | null>(null);
   const [nag, setNag] = useState(false);
+  const [flowersOpen, setFlowersOpen] = useState(false);
   const opened = list.filter((s) => open[s.id]).length;
   const all = list.length > 0 && opened === list.length;
 
@@ -447,6 +448,24 @@ function Surprises({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
           ))}
         </div>
       </Movable>
+      <div className="w-full space-y-3">
+        <button className="btn-mini w-full bg-accent-fun text-paper" aria-expanded={flowersOpen} onClick={() => setFlowersOpen((value) => !value)} type="button">
+          {fill(flowersOpen ? c.surprisesIntro.flowerCloseButton : c.surprisesIntro.flowerButton, c)}
+        </button>
+        {flowersOpen && (
+          <div className="anim-pop w-full space-y-3">
+            <p className="text-center font-display text-xl font-black">{fill(c.surprisesIntro.flowerTitle, c)}</p>
+            <div className="flex justify-center gap-2 text-4xl" aria-hidden="true">🌼 🌻 🪻 🌷</div>
+            <div className="grid grid-cols-2 gap-2">
+              {c.surprisesIntro.flowerMessages.slice(0, 4).map((message, index) => (
+                <p key={`${index}-${message}`} className="anim-float sticker flex min-h-20 items-center justify-center bg-sun p-3 text-center text-sm font-bold leading-snug" style={{ animationDelay: `${index * 0.18}s` }}>
+                  {fill(message, c)}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
       <p className="text-center font-bold">{opened}/{list.length} khul gaye 👀</p>
       {all && <p className="anim-pop sticker bg-accent-fun p-3 text-center font-bold text-paper">{fill(c.surprisesIntro.allOpened, c)}</p>}
       {all && <Confetti count={30} />}
@@ -476,6 +495,7 @@ function Finale({ c, onReplay }: { c: GiftConfig; onReplay: () => void }) {
   const [out, setOut] = useState<boolean[]>(() => Array(candles).fill(false));
   const [joke, setJoke] = useState<string | null>(null);
   const [secret, setSecret] = useState(false);
+  const [letterOpen, setLetterOpen] = useState(false);
   const [burst, setBurst] = useState(0);
   const achv = useMemo(() => pick(f.achievements), [f.achievements]);
   const allOut = candles > 0 && out.every(Boolean);
@@ -530,6 +550,31 @@ function Finale({ c, onReplay }: { c: GiftConfig; onReplay: () => void }) {
       <Movable id="finale.buttons" c={c} className="relative z-10 w-full">
         <div className="flex w-full flex-col gap-3">
           {joke && <div key={joke} className="sticker anim-pop bg-paper p-4 text-lg font-semibold text-ink">{fill(joke, c)}</div>}
+          {f.letterBody.trim() && (
+            <div className="w-full space-y-3">
+              <button className="btn-goofy w-full bg-paper text-lg text-ink" aria-expanded={letterOpen} onClick={() => setLetterOpen((value) => !value)} type="button">
+                {fill(letterOpen ? f.letterCloseButton : f.letterButton, c)}
+              </button>
+              {letterOpen && (
+                <div className="anim-pop sticker bg-paper p-4 text-ink">
+                  <div className="envelope-open mx-auto mb-3 grid h-16 w-20 place-items-center rounded-lg bg-sun text-4xl" aria-hidden="true">📨</div>
+                  <p className="font-display text-xl font-black">{fill(f.letterTitle, c)}</p>
+                  <p className="mt-2 whitespace-pre-line text-left font-semibold leading-relaxed">{fill(f.letterBody, c)}</p>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="sticker w-full bg-paper p-3 text-ink">
+            <p className="mb-2 font-black">{fill(f.reactionVideoLabel, c)}</p>
+            {f.reactionVideo ? (
+              <video controls playsInline preload="metadata" src={f.reactionVideo} className="mx-auto aspect-[9/16] max-h-80 w-auto max-w-full rounded-xl border-[3px] border-ink bg-paper object-contain" />
+            ) : (
+              <div className="mx-auto flex aspect-[9/16] max-h-80 w-full max-w-[13rem] flex-col items-center justify-center gap-3 rounded-xl border-[3px] border-dashed border-ink bg-sun/50 p-4">
+                <span className="text-5xl" aria-hidden="true">▶️</span>
+                <p className="text-sm font-bold leading-snug">{fill(f.reactionVideoPlaceholder, c)}</p>
+              </div>
+            )}
+          </div>
           {f.jokes.length > 0 && (
             <button className="btn-goofy w-full bg-accent-fun text-xl text-paper" onClick={() => { setJoke((j) => pick(f.jokes, j ?? undefined) ?? null); setBurst((b) => b + 1); sfx("power"); }}>
               {fill(f.jokeButton, c)}

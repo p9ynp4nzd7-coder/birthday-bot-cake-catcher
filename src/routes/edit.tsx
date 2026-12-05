@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { checkPassword, createPreludeVideoUpload, getGift, isAllowedPreludeVideo, saveGift, uploadPhoto } from "@/lib/gift.functions";
+import { checkPassword, createBirthdayVideoUpload, getGift, isAllowedBirthdayVideo, saveGift, uploadPhoto } from "@/lib/gift.functions";
 import { DEFAULT_CONFIG, MOVABLES, STAGE_ORDER, layoutOf, mergeConfig, type BoxAnim, type GiftConfig, type LayoutItem, type StageId, type Surprise } from "@/lib/gift-config";
 import { Experience } from "@/components/gift/Experience";
 import { Prelude } from "@/components/gift/Prelude";
@@ -62,7 +62,7 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
     ],
   },
   {
-    id: "prelude", title: "Intro & Media", stage: "opening",
+    id: "prelude", title: "Welcome Intro", stage: "opening",
     fields: [
       { path: "prelude.title", label: "Welcome heading" },
       { path: "prelude.intro", label: "Welcome message", kind: "long" },
@@ -72,37 +72,6 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "prelude.noReply", label: "No-button reaction" },
       { path: "prelude.noConfirmButton", label: "Follow-up button" },
       { path: "prelude.skipButton", label: "Skip button" },
-      { path: "prelude.balloonTitle", label: "Balloon screen title" },
-      { path: "prelude.balloonHint", label: "Balloon instructions", kind: "long" },
-      { path: "prelude.balloonMessages", label: "Four balloon messages (one per line)", kind: "list" },
-      { path: "prelude.balloonButton", label: "Balloon button ({count} becomes its number)" },
-      { path: "prelude.balloonNext", label: "Continue to cake" },
-      { path: "prelude.cakeTitle", label: "Cake screen title" },
-      { path: "prelude.cakeHint", label: "Candle instructions", kind: "long" },
-      { path: "prelude.cakeButton", label: "Blow-out button" },
-      { path: "prelude.cakeDone", label: "After blowing out the candle" },
-      { path: "prelude.cakeNext", label: "Continue to flowers" },
-      { path: "prelude.bouquetTitle", label: "Flower screen title" },
-      { path: "prelude.bouquetMessages", label: "Floating messages (one per line)", kind: "list" },
-      { path: "prelude.bouquetNext", label: "Continue to photos" },
-      { path: "prelude.memoriesTitle", label: "Photo memories title" },
-      { path: "prelude.memoriesHint", label: "Photo memories note", kind: "long" },
-      { path: "prelude.photos", label: "Four individual photo slots", kind: "photos", maxPhotos: 4 },
-      { path: "prelude.photoCaptions", label: "Captions in photo order (one per line)", kind: "list" },
-      { path: "prelude.photoPlaceholder", label: "Missing-photo placeholder" },
-      { path: "prelude.memoriesNext", label: "Continue to letter" },
-      { path: "prelude.letterTitle", label: "Letter title" },
-      { path: "prelude.letterBody", label: "Personal letter", kind: "long" },
-      { path: "prelude.letterButton", label: "Open-envelope button" },
-      { path: "prelude.letterNext", label: "Continue to final reveal" },
-      { path: "prelude.finalTitle", label: "Final reveal title" },
-      { path: "prelude.finalBody", label: "Final reveal message", kind: "long" },
-      { path: "prelude.revealButton", label: "Reveal button" },
-      { path: "prelude.videoLabel", label: "Reaction video label" },
-      { path: "prelude.videoPlaceholder", label: "Missing-video placeholder", kind: "long" },
-      { path: "prelude.video", label: "Portrait reaction video (MP4 or WebM, up to 50 MB)", kind: "video" },
-      { path: "prelude.enterButton", label: "Line above the existing gift" },
-      { path: "prelude.finalButton", label: "Enter-existing-gift button" },
     ],
   },
   {
@@ -254,6 +223,10 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "surprisesIntro.hint", label: "Hint", kind: "long" },
       { path: "surprisesIntro.lockedHint", label: "Nudge if nothing opened" },
       { path: "surprisesIntro.allOpened", label: "All boxes opened message" },
+      { path: "surprisesIntro.flowerTitle", label: "Flower reveal title" },
+      { path: "surprisesIntro.flowerMessages", label: "Flower messages (one per line)", kind: "list" },
+      { path: "surprisesIntro.flowerButton", label: "Open flower reveal" },
+      { path: "surprisesIntro.flowerCloseButton", label: "Close flower reveal" },
       { path: "surprisesIntro.nextButton", label: "Continue button" },
     ],
   },
@@ -394,6 +367,7 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "vault.hint", label: "Instructions", kind: "long" },
       { path: "vault.photos", label: "Locker photos", kind: "photos", maxPhotos: 4 },
       { path: "vault.captions", label: "Photo captions (one per line)", kind: "list" },
+      { path: "vault.photoPlaceholder", label: "Missing-photo placeholder" },
       { path: "vault.lockedLine", label: "Locked-photo message" },
       { path: "vault.nextButton", label: "Continue button" },
     ],
@@ -413,6 +387,13 @@ const SECTIONS: { id: string; title: string; stage: Stage; fields: Field[] }[] =
       { path: "finale.jokes", label: "Jokes (one per line)", kind: "list" },
       { path: "finale.secretButton", label: "Secret message button" },
       { path: "finale.secretMessage", label: "Secret message (empty = hidden)", kind: "long" },
+      { path: "finale.letterTitle", label: "Personal letter title" },
+      { path: "finale.letterBody", label: "Personal letter", kind: "long" },
+      { path: "finale.letterButton", label: "Open-letter button" },
+      { path: "finale.letterCloseButton", label: "Close-letter button" },
+      { path: "finale.reactionVideoLabel", label: "Reaction-video title" },
+      { path: "finale.reactionVideoPlaceholder", label: "Missing-video placeholder", kind: "long" },
+      { path: "finale.reactionVideo", label: "Portrait reaction video (MP4 or WebM, up to 50 MB)", kind: "video" },
       { path: "finale.replayButton", label: "Replay button" },
       { path: "finale.songButton", label: "Birthday song button" },
     ],
@@ -740,7 +721,7 @@ function VideoField({ value, password, onChange }: { value: unknown; password: s
       setMessage("Enter your creator password above first (at least 4 characters).");
       return;
     }
-    if (!isAllowedPreludeVideo(file.type, file.size)) {
+    if (!isAllowedBirthdayVideo(file.type, file.size)) {
       setMessage("Choose an MP4 or WebM video up to 50 MB.");
       return;
     }
@@ -748,7 +729,7 @@ function VideoField({ value, password, onChange }: { value: unknown; password: s
     setBusy(true);
     setMessage("");
     try {
-      const signed = await createPreludeVideoUpload({ data: { password, contentType: file.type, size: file.size } });
+      const signed = await createBirthdayVideoUpload({ data: { password, contentType: file.type, size: file.size } });
       const { error } = await supabase.storage.from("gift-photos").uploadToSignedUrl(signed.path, signed.token, file, { contentType: file.type });
       if (error) throw error;
       onChange(signed.url);

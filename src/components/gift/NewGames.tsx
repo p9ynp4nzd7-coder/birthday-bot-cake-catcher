@@ -719,8 +719,11 @@ export function Meter({ c, onNext }: { c: GiftConfig; onNext: () => void }) {
 /* =================== Memory vault (photos unlocked by levels) =================== */
 export function Vault({ c, cleared, onNext }: { c: GiftConfig; cleared: number; onNext: () => void }) {
   const v = c.vault;
-  const photos = v.photos.filter(isPhoto);
-  const items = (photos.length ? photos : v.captions.map(() => "")).map((p, i) => ({ p, cap: v.captions[i] ?? "" }));
+  const itemCount = Math.max(4, Math.min(8, Math.max(v.photos.length, v.captions.length)));
+  const items = Array.from({ length: itemCount }, (_, i) => ({
+    p: isPhoto(v.photos[i] ?? "") ? v.photos[i] ?? "" : "",
+    cap: v.captions[i] ?? "",
+  }));
   const [open, setOpen] = useState<number | null>(null);
   const [nag, setNag] = useState(false);
   const unlocked = (i: number) => i < Math.max(1, cleared);
@@ -729,9 +732,9 @@ export function Vault({ c, cleared, onNext }: { c: GiftConfig; cleared: number; 
       <p className="font-semibold">{fill(v.hint, c)}</p>
       <div className="grid grid-cols-2 gap-3">
         {items.map((it, i) => (
-          <button key={i} onClick={() => (unlocked(i) ? (setOpen(i), sfx("power")) : (setNag(true), sfx("bad")))}
+          <button key={i} aria-label={it.cap ? fill(it.cap, c) : `Photo ${i + 1}`} onClick={() => (unlocked(i) ? (setOpen(i), sfx("power")) : (setNag(true), sfx("bad")))}
             className={`sticker relative grid aspect-square place-items-center overflow-hidden ${unlocked(i) ? "bg-sun" : "bg-ink/80"}`}>
-            {unlocked(i) ? (it.p ? <img src={it.p} alt="" className="h-full w-full object-cover" /> : <span className="text-5xl">🖼️</span>) : <span className="text-5xl">🔒</span>}
+            {unlocked(i) ? (it.p ? <img src={it.p} alt={fill(it.cap, c)} className="h-full w-full object-cover" /> : <div className="flex flex-col items-center gap-2 p-3 text-center"><span className="text-4xl">📸</span><span className="text-xs font-bold leading-snug">{fill(v.photoPlaceholder, c)}</span></div>) : <span className="text-5xl">🔒</span>}
             <span className="absolute bottom-1 left-1 rounded-full bg-paper px-2 text-xs font-black">{unlocked(i) ? `🔓 Level ${i + 1}` : `Level ${i + 1}`}</span>
           </button>
         ))}
@@ -741,7 +744,7 @@ export function Vault({ c, cleared, onNext }: { c: GiftConfig; cleared: number; 
       {open !== null && items[open] && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-6" onClick={() => setOpen(null)}>
           <div role="dialog" className="sticker anim-pop w-full max-w-sm bg-paper p-4 text-center" onClick={(e) => e.stopPropagation()}>
-            {items[open].p ? <img src={items[open].p} alt="" className="max-h-[60dvh] w-full rounded-xl object-contain" /> : <div className="text-8xl">🖼️</div>}
+            {items[open].p ? <img src={items[open].p} alt={fill(items[open].cap, c)} className="max-h-[60dvh] w-full rounded-xl object-contain" /> : <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg bg-sun/50 p-5"><span className="text-6xl" aria-hidden="true">📸</span><p className="font-semibold">{fill(v.photoPlaceholder, c)}</p></div>}
             {items[open].cap && <p className="mt-3 text-lg font-semibold">{fill(items[open].cap, c)}</p>}
             <button className="btn-goofy mt-4 w-full bg-sun" onClick={() => setOpen(null)}>Band karo 🙈</button>
           </div>
